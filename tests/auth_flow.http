@@ -1,0 +1,84 @@
+@baseUrl = http://127.0.0.1:8000
+
+### 1. Создаём провайдера Telegram
+
+POST {{baseUrl}}/identity-providers
+Content-Type: application/json
+
+{
+  "name": "telegram"
+}
+
+> {%
+    client.global.set("provider_id", response.body.id);
+%}
+
+
+### 2. Создаём внутреннего пользователя
+
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "login": "ivan",
+  "password": "secret-password",
+  "corporate_id": "student-123"
+}
+
+> {%
+    client.global.set("user_id", response.body.id);
+%}
+
+
+### 3. Получаем созданного пользователя
+
+GET {{baseUrl}}/users/{{user_id}}
+
+
+### 4. Привязываем Telegram-аккаунт к пользователю
+
+POST {{baseUrl}}/auth/identities
+Content-Type: application/json
+
+{
+  "corporate_id": "student-123",
+  "password": "secret-password",
+  "provider": "telegram",
+  "external_id": "845021337"
+}
+
+> {%
+    client.global.set("identity_id", response.body.id);
+%}
+
+
+### 5. Получаем все identities пользователя
+
+GET {{baseUrl}}/users/{{user_id}}/identities
+
+
+### 6. Ищем внутреннего пользователя по Telegram ID
+
+GET {{baseUrl}}/auth/identities?provider=telegram&external_id=845021337
+
+
+### 7. Отзываем Telegram identity
+
+DELETE {{baseUrl}}/auth/identities/{{identity_id}}
+
+
+### 8. Проверяем, что отозванная identity больше не находится
+# Ожидаемый результат: 404 Identity not found
+
+GET {{baseUrl}}/auth/identities?provider=telegram&external_id=845021337
+
+
+### 9. Отключаем пользователя
+
+DELETE {{baseUrl}}/users/{{user_id}}
+
+
+### 10. Проверяем пользователя
+# В ответе is_active должен быть false
+
+GET {{baseUrl}}/users/{{user_id}}
