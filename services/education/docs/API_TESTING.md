@@ -6,7 +6,7 @@ Swagger UI: http://localhost:8000/docs
 ## Автоматически
 
 ```bash
-./scripts/api_test.sh                          # или: make test
+.services/education/scripts/api_test.sh                          # или: make test
 BASE_URL=http://host:8000 ./scripts/api_test.sh
 ```
 

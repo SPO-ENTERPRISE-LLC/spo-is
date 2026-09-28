@@ -60,15 +60,13 @@ Swagger: http://localhost:8000/docs. Подробно и вручную — `doc
 ## Новая миграция после изменения моделей
 
 ```bash
-docker compose -f deploy/docker/docker-compose.yml --env-file .env run --rm \
-  -v "$PWD/app/db/migrations/versions:/app/app/db/migrations/versions" \
-  api alembic revision --autogenerate -m "описание"
+docker compose -f deploy/docker/docker-compose.yml --env-file services/education/.env run --rm -v "${PWD}/services/education/app/db/migrations/versions:/app/services/education/app/db/migrations/versions" api alembic revision --autogenerate -m "описание_миграции"
 ```
 
 ## Локально без Docker
 
 ```bash
-pip install -r requirements.txt
-alembic upgrade head
-uvicorn app.main:app --reload
+uv sync
+uv run alembic upgrade head
+uv run uvicorn services.education.app.main:app --reload
 ```
