@@ -10,8 +10,9 @@ spo-is/
 │   └── docker/                     
 │       └── docker-compose.yml       # Описание сервисов, PostgreSQL и healthcheck
 |       └── education/    
-|           ├── education.Dockerfile               # Многоэтапная сборка образа Python и установка uv
-|           └── education.entrypoint.sh     # Скрипт входа контейнера, миграции и запуск API
+|           ├── Dockerfile        # Многоэтапная сборка образа Python и установка uv
+|           ├── compose.yml       # Композ в котором есть education api и education db
+|           └── entrypoint.sh     # Скрипт входа контейнера, миграции и запуск API
 ├── services/                        
 │   └── education/                   
 │       ├── app/                   
