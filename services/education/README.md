@@ -45,7 +45,7 @@ make up
 
 Запуск контейнеров напрямую через Docker Compose:
 ```bash
-docker compose -f deploy/docker/docker-compose.yml --env-file services/education/.env up --build -d
+docker compose -f deploy/docker/docker-compose.yml up --build -d
 ```
 
 При старте контейнер education-api ожидает готовности базы данных PostgreSQL, автоматически переходит в рабочую директорию сервиса и применяет миграции через alembic upgrade head перед запуском uvicorn.

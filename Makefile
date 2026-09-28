@@ -18,4 +18,4 @@ restart:
 	$(COMPOSE) restart api
 
 test:      
-	$(COMPOSE) exec api bash services/education/scripts/api_test.sh
+	$(COMPOSE) exec education-api bash services/education/scripts/api_test.sh
