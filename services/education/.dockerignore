@@ -6,4 +6,4 @@ __pycache__
 docs
 scripts
 deploy/**/*
-!deploy/docker/docker-entrypoint.sh
+!deploy/docker/education/entrypoint.sh

@@ -1,7 +1,7 @@
 name: education
 
 services:
-  db:
+  education-db:
     image: postgres:16-alpine
     container_name: education-db
     restart: unless-stopped
@@ -19,25 +19,23 @@ services:
       timeout: 5s
       retries: 10
 
-  api:
+  education-api:
     container_name: education-api
     build:
       context: ../../                   
-      dockerfile: deploy/docker/Dockerfile
+      dockerfile: deploy/docker/education/Dockerfile 
     restart: unless-stopped
     env_file:
       - ../../services/education/.env     
     environment:
-      POSTGRES_HOST: db
+      POSTGRES_HOST: education-db
       POSTGRES_PORT: "5432"
       PYTHONPATH: /app/services/education 
     depends_on:
-      db:
+      education-db: 
         condition: service_healthy
     ports:
       - "${API_PORT:-8000}:8000"
-
-
 
 volumes:
   education_pgdata:

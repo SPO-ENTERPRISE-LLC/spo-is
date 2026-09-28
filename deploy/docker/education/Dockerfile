@@ -16,10 +16,10 @@ RUN cd services/education && uv pip install --system -r pyproject.toml
 COPY . .
 ENV PYTHONPATH=/app
 
-COPY deploy/docker/docker-entrypoint.sh /docker-entrypoint.sh
-RUN chmod +x /docker-entrypoint.sh
+COPY deploy/docker/education/entrypoint.sh /education.entrypoint.sh
+RUN chmod +x /education.entrypoint.sh
 
 EXPOSE 8000
 
-ENTRYPOINT ["/docker-entrypoint.sh"]
+ENTRYPOINT ["/education.entrypoint.sh"]
 CMD ["uvicorn", "services.education.app.main:app", "--host", "0.0.0.0", "--port", "8000"]

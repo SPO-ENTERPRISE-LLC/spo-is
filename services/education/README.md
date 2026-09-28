@@ -9,8 +9,8 @@ spo-is/
 ├── deploy/                          
 │   └── docker/                     
 │       ├── docker-compose.yml       # Описание сервисов, PostgreSQL и healthcheck
-│       ├── Dockerfile               # Многоэтапная сборка образа Python и установка uv
-│       └── docker-entrypoint.sh     # Скрипт входа контейнера, миграции и запуск API
+│       ├── education.Dockerfile               # Многоэтапная сборка образа Python и установка uv
+│       └── education.entrypoint.sh     # Скрипт входа контейнера, миграции и запуск API
 ├── services/                        
 │   └── education/                   
 │       ├── app/                   
@@ -52,9 +52,9 @@ docker compose -f deploy/docker/docker-compose.yml --env-file services/education
 
 Управление инфраструктурой:
 ```bash
-make logs      # Просмотр логов контейнера api
-make down      # Остановка и удаление контейнеров
-make reset     # Полная остановка с удалением томов базы данных
+make logs      # просмотр логов контейнера api
+make down      # остановка и удаление контейнеров
+make reset     # полная остановка с удалением томов базы данных
 ```
 
 ## Тестирование
@@ -66,7 +66,7 @@ make test
 
 Прямой вызов тестов внутри контейнера через Docker Compose:
 ```bash
-docker compose -f deploy/docker/docker-compose.yml --env-file services/education/.env exec api bash services/education/scripts/api_test.sh
+docker compose -f deploy/docker/docker-compose.yml --env-file services/education/.env exec education-api bash services/education/scripts/api_test.sh
 ```
 
 Интерактивная документация API доступна по адресу: http://localhost:8000/docs
@@ -76,7 +76,7 @@ docker compose -f deploy/docker/docker-compose.yml --env-file services/education
 
 Автоматическое создание файлов миграций Alembic с пробросом тома в контейнер:
 ```bash
-docker compose -f deploy/docker/docker-compose.yml --env-file services/education/.env run --rm -v "\${PWD}/services/education/app/db/migrations/versions:/app/services/education/app/db/migrations/versions" api alembic revision --autogenerate -m "описание_миграции"
+docker compose -f deploy/docker/docker-compose.yml --env-file services/education/.env run --rm -v "\${PWD}/services/education/app/db/migrations/versions:/app/services/education/app/db/migrations/versions" education-api alembic revision --autogenerate -m "описание_миграции"
 ```
 
 ## Локальная разработка без Docker
