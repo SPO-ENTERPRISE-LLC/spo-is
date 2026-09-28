@@ -1,72 +1,91 @@
 # Education Service
 
-FastAPI + SQLAlchemy 2.0 (async) + PostgreSQL + Alembic.
-Домены: students (groups), subjects (works), tasks (submitted_tasks), files.
+Микросервис на базе FastAPI, SQLAlchemy 2.0 (async), PostgreSQL и Alembic. 
+Включает домены: students, student_groups, subjects, works, tasks, submitted_tasks, files.
 
-## Структура
-
+## Структура проекта
 ```
-education/
-├── app/
-│   ├── main.py
-│   ├── core/config.py           # настройки из .env
-│   ├── db/                      # base, session, migrations (Alembic, миграция уже в репозитории)
-│   ├── models/                  # SQLAlchemy модели 
-│   ├── schemas/<domain>/        # Pydantic
-│   ├── repositories/<domain>/   # доступ к БД
-│   ├── services/<domain>/       # бизнес-логика
-│   └── api/v1/<domain>/         # роутеры
-├── scripts/api_test.sh          # автоматическая проверка API (curl)
-├── docs/API_TESTING.md          # ручная проверка - все curl-команды
-├── alembic.ini
-├── pyproject.toml
-└── .env.example
+spo-is/                             
+├── deploy/                          
+│   └── docker/                     
+│       ├── docker-compose.yml       # Описание сервисов, PostgreSQL и healthcheck
+│       ├── Dockerfile               # Многоэтапная сборка образа Python и установка uv
+│       └── docker-entrypoint.sh     # Скрипт входа контейнера, миграции и запуск API
+├── services/                        
+│   └── education/                   
+│       ├── app/                   
+│       │   ├── main.py              # Точка входа, создание приложения и подключение роутеров
+│       │   ├── core/config.py       # Конфигурация и чтение переменных окружения
+│       │   ├── db/                  # Подключение к базе данных и сессии
+│       │   ├── models/              # SQLAlchemy-модели: Student, StudentGroup, Subject, Work, Task, SubmittedTask, File
+│       │   ├── schemas/             # Pydantic-схемы для запросов и ответов
+│       │   ├── repositories/        # Репозитории для доступа к данным
+│       │   ├── services/            # Сервисный слой и бизнес-логика
+│       │   └── api/                 # Роутеры и эндпоинты API
+│       ├── scripts/                
+│       │   └── api_test.sh          # Скрипт запуска интеграционных тестов API
+│       ├── alembic.ini              # Настройки Alembic
+│       ├── pyproject.toml          
+│       └── .env.example             
+└── Makefile                         
 ```
-
 ## Запуск в Docker
 
+Все команды выполняются из корневой директории spo-is.
+
+Подготовка конфигурации:
 ```bash
-cd service/education
-cp .env.example .env    
-cd .. 
-cd ..  
-make up                  
+cp services/education/.env.example services/education/.env
 ```
 
-Без make из корня:
-
+Запуск контейнеров через Makefile:
 ```bash
-docker compose -f deploy/docker/docker-compose.yml --env-file .env up --build -d
+make up
 ```
 
-Контейнер `education-api` дожидается healthcheck'а Postgres и сам делает
-`alembic upgrade head` перед стартом uvicorn.
-
+Запуск контейнеров напрямую через Docker Compose:
 ```bash
-make logs      # логи api
-make down      # остановить 
-make reset     # остановить и удалить данные БД
+docker compose -f deploy/docker/docker-compose.yml --env-file services/education/.env up --build -d
 ```
 
-## Проверка
+При старте контейнер education-api ожидает готовности базы данных PostgreSQL, автоматически переходит в рабочую директорию сервиса и применяет миграции через alembic upgrade head перед запуском uvicorn.
 
+Управление инфраструктурой:
 ```bash
-curl http://localhost:8000/health
-make test                      # ./scripts/api_test.sh
+make logs      # Просмотр логов контейнера api
+make down      # Остановка и удаление контейнеров
+make reset     # Полная остановка с удалением томов базы данных
 ```
 
-Swagger: http://localhost:8000/docs. Подробно и вручную — `docs/API_TESTING.md`.
+## Тестирование
 
-## Новая миграция после изменения моделей
-
+Автоматический запуск сквозных интеграционных тестов внутри изолированной сети контейнера:
 ```bash
-docker compose -f deploy/docker/docker-compose.yml --env-file services/education/.env run --rm -v "${PWD}/services/education/app/db/migrations/versions:/app/services/education/app/db/migrations/versions" api alembic revision --autogenerate -m "описание_миграции"
+make test
 ```
 
-## Локально без Docker
+Прямой вызов тестов внутри контейнера через Docker Compose:
+```bash
+docker compose -f deploy/docker/docker-compose.yml --env-file services/education/.env exec api bash services/education/scripts/api_test.sh
+```
+
+Интерактивная документация API доступна по адресу: http://localhost:8000/docs
+Сценарии ручной проверки с примерами curl-команд находятся в файле docs/API_TESTING.md.
+
+## Генерация миграций при изменении моделей
+
+Автоматическое создание файлов миграций Alembic с пробросом тома в контейнер:
+```bash
+docker compose -f deploy/docker/docker-compose.yml --env-file services/education/.env run --rm -v "\${PWD}/services/education/app/db/migrations/versions:/app/services/education/app/db/migrations/versions" api alembic revision --autogenerate -m "описание_миграции"
+```
+
+## Локальная разработка без Docker
+
+Команды выполняются из директории services/education.
 
 ```bash
+cd services/education
 uv sync
 uv run alembic upgrade head
-uv run uvicorn services.education.app.main:app --reload
+uv run uvicorn app.main:app --reload
 ```
