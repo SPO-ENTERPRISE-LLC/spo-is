@@ -7,7 +7,7 @@ from .base import Base
 from .types import str_256, create_at, updated_at
 
 
-class Users(Base):
+class User(Base):
     __tablename__ = "users"
 
     id: Mapped[UUID] = mapped_column(
@@ -22,17 +22,12 @@ class Users(Base):
 
     login: Mapped[str_256] = mapped_column(
         unique=True,
-        nullable=False
     )
 
-    password_hash: Mapped[str] = mapped_column(
-        nullable=False,
-    )
+    password_hash: Mapped[str]
 
     is_active: Mapped[bool] = mapped_column(
-        nullable=False,
         default=True,
-        server_default=true()
     )
 
     created_at: Mapped[create_at]

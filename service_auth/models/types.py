@@ -10,7 +10,6 @@ str_256 = Annotated[str, mapped_column(String(256))]
 create_at = Annotated[datetime, mapped_column(
     DateTime(timezone=True),
     server_default=func.now(),
-    nullable=False,
 )]
 updated_at = Annotated[datetime, mapped_column(
     DateTime(timezone=True),

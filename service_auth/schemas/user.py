@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 
 class UserCreate(BaseModel):
@@ -10,9 +10,7 @@ class UserCreate(BaseModel):
     corporate_id: str | None = Field(default=None, max_length=256)
 
 
-class UserRead(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
+class UserResponse(BaseModel):
     id: UUID
     corporate_id: str | None
     login: str

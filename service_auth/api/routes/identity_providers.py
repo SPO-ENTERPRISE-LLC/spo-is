@@ -4,15 +4,15 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from db.database import get_session
+from service_auth.db.database import get_session
 
-from models.auth import IdentityProviders
+from service_auth.models import IdentityProvider
 
-from repository.auth.identity_providers import IdentityProviderRepository
+from service_auth.repository.identity_provider import IdentityProviderRepository
 
-from schemas.auth.identity_providers import (
+from service_auth.schemas.identity_provider import (
     IdentityProviderCreate,
-    IdentityProviderRead,
+    IdentityProviderResponse,
 )
 
 router = APIRouter(prefix="/identity-providers", tags=["identity providers"])
@@ -20,20 +20,20 @@ router = APIRouter(prefix="/identity-providers", tags=["identity providers"])
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
 
-@router.get("", response_model=list[IdentityProviderRead])
-async def get_identity_providers(session: SessionDep) -> list[IdentityProviders]:
+@router.get("", response_model=list[IdentityProviderResponse])
+async def get_identity_providers(session: SessionDep) -> list[IdentityProvider]:
     return await IdentityProviderRepository(session).get_all()
 
 
 @router.post(
     "",
-    response_model=IdentityProviderRead,
+    response_model=IdentityProviderResponse,
     status_code=status.HTTP_201_CREATED,
 )
 async def create_identity_provider(
     payload: IdentityProviderCreate,
     session: SessionDep,
-) -> IdentityProviders:
+) -> IdentityProvider:
     repository = IdentityProviderRepository(session)
 
     if await repository.get_by_name(payload.name):

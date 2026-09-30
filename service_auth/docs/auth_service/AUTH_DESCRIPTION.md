@@ -6,7 +6,7 @@
 
 ```shell
 uv sync
-uv run fastapi dev
+uv run uvicorn service_auth.main:app --reload
 ```
 
 После запуска:
@@ -16,7 +16,7 @@ uv run fastapi dev
 
 ### Переменные окружения
 
-Для SQLite достаточно файла `.env`:
+Для SQLite достаточно файла `../../../.env`:
 
 ```dotenv
 DB_TYPE=sqlite
@@ -45,9 +45,8 @@ DB_NAME=Authdb
 | `DELETE` | `/users/{user_id}` | Деактивировать пользователя |
 | `GET` | `/identity-providers` | Получить провайдеров |
 | `POST` | `/identity-providers` | Создать провайдера |
-| `GET` | `/users/{user_id}/identities` | Получить identities пользователя |
-| `POST` | `/users/{user_id}/identities` | Добавить identity пользователю |
-| `DELETE` | `/identities/{identity_id}` | Отозвать identity |
-| `POST` | `/auth/identities` | Создать identity через `login` или `corporate_id` и пароль |
-| `GET` | `/auth/identities` | Найти пользователя по `provider` и `external_id` |
-| `DELETE` | `/auth/identities/{identity_id}` | Отозвать identity через auth API |
+| `GET` | `/users/{user_id}/sessions` | Получить сессии пользователя |
+| `POST` | `/users/{user_id}/sessions` | Добавить сессию пользователю |
+| `DELETE` | `/sessions/{session_id}` | Отозвать сессию |
+| `POST` | `/auth/sessions` | Создать или восстановить сессию через `login` или `corporate_id` и пароль |
+| `GET` | `/auth/sessions` | Найти пользователя по `provider` и `external_id` |

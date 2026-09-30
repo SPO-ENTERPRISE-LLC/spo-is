@@ -6,19 +6,19 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.auth_service.passwords import hash_password
-from db.database import get_session
-from models.auth import Users
-from repository.auth.users import UserRepository
-from schemas.auth.users import UserRead, UserCreate
+from service_auth.services.passwords import hash_password
+from service_auth.db.database import get_session
+from service_auth.models import User
+from service_auth.repository.user import UserRepository
+from service_auth.schemas.user import UserResponse, UserCreate
 
 router = APIRouter(prefix="/users", tags=["users"])
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
 
-@router.post("", response_model=UserRead, status_code=status.HTTP_201_CREATED)
-async def create_user(payload: UserCreate, session: SessionDep) -> Users:
+@router.post("", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+async def create_user(payload: UserCreate, session: SessionDep) -> User:
     repository = UserRepository(session)
 
     if await repository.get_by_login(payload.login):
@@ -37,15 +37,17 @@ async def create_user(payload: UserCreate, session: SessionDep) -> Users:
             corporate_id=payload.corporate_id,
         )
         await session.commit()
+
     except IntegrityError as exc:
         await session.rollback()
+
         raise HTTPException(status_code=409, detail="User already exists") from exc
 
     return user
 
 
-@router.get("/{user_id}", response_model=UserRead)
-async def get_user(user_id: UUID, session: SessionDep) -> Users:
+@router.get("/{user_id}", response_model=UserResponse)
+async def get_user(user_id: UUID, session: SessionDep) -> User:
     user = await UserRepository(session).get_by_id(user_id)
 
     if user is None:

@@ -3,22 +3,16 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy import event
 
-from api.auth_service.routes.auth_identities import (
-    router as auth_identities_router,
-)
-from api.auth_service.routes.user_identities import (
-    router as user_identities_router,
-)
-from api.auth_service.routes.users import (
-    router as users_router
-)
-from api.auth_service.routes.identity_providers import (
+from service_auth.api.routes.auth_sessions import router as auth_sessions_router
+from service_auth.api.routes.sessions import router as user_sessions_router
+from service_auth.api.routes.users import router as users_router
+from service_auth.api.routes.identity_providers import (
     router as identity_providers_router,
 )
 
-from db.database import engine
+from service_auth.db.database import engine
 
-from models.auth.base import Base
+from service_auth.models.base import Base
 
 # TEMP
 if engine.sync_engine.dialect.name == "sqlite":
@@ -40,7 +34,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
-app.include_router(auth_identities_router)
+app.include_router(auth_sessions_router)
 app.include_router(identity_providers_router)
-app.include_router(user_identities_router)
+app.include_router(user_sessions_router)
 app.include_router(users_router)

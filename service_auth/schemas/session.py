@@ -4,12 +4,12 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 
-class UserIdentityCreate(BaseModel):
+class UserSessionCreate(BaseModel):
     provider_id: int = Field(gt=0)
     external_id: str = Field(min_length=1)
 
 
-class UserIdentityRead(BaseModel):
+class UserSessionResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
@@ -20,7 +20,7 @@ class UserIdentityRead(BaseModel):
     revoked_at: datetime | None
 
 
-class AuthIdentityCreateBase(BaseModel):
+class AuthSessionCreateBase(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     password: str = Field(min_length=1)
@@ -28,22 +28,23 @@ class AuthIdentityCreateBase(BaseModel):
     external_id: str = Field(min_length=1)
 
 
-class AuthIdentityByLoginCreate(AuthIdentityCreateBase):
+class AuthSessionByLoginCreate(AuthSessionCreateBase):
     login: str = Field(min_length=1, max_length=256)
 
 
-class AuthIdentityByCorporateIdCreate(AuthIdentityCreateBase):
+class AuthSessionByCorporateIdCreate(AuthSessionCreateBase):
     corporate_id: str = Field(min_length=1, max_length=256)
 
 
-AuthIdentityCreate = AuthIdentityByLoginCreate | AuthIdentityByCorporateIdCreate
+AuthSessionCreate = AuthSessionByLoginCreate | AuthSessionByCorporateIdCreate
 
 
-class AuthIdentityLookup(BaseModel):
+class AuthSessionLookupQuery(BaseModel):
     provider: str = Field(min_length=1, max_length=256)
     external_id: str = Field(min_length=1)
 
 
-class AuthIdentityLookupRead(BaseModel):
+class AuthSessionLookupResponse(BaseModel):
     user_id: UUID
+    session_id: UUID
     corporate_id: str | None

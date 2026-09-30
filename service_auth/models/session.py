@@ -7,14 +7,15 @@ from .base import Base
 from .types import create_at, revoked_at
 
 
-class UserIdentities(Base):
-    __tablename__ = "user_identities"
+class UserSession(Base):
+    __tablename__ = "sessions"
 
     __table_args__ = (
         UniqueConstraint(
+            "user_id",
             "provider_id",
             "external_id",
-            name="uq_identity_provider_external_id",
+            name="uq_session_user_provider_external_id",
         ),
     )
 
@@ -26,17 +27,13 @@ class UserIdentities(Base):
 
     user_id: Mapped[UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
     )
 
     provider_id: Mapped[int] = mapped_column(
         ForeignKey("identity_providers.id"),
-        nullable=False,
     )
 
-    external_id: Mapped[str] = mapped_column(
-        nullable=False,
-    )
+    external_id: Mapped[str]
 
     created_at: Mapped[create_at]
 
