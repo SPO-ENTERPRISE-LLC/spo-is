@@ -1,0 +1,9 @@
+__pycache__
+*.pyc
+.venv
+.env
+.git
+docs
+scripts
+deploy/**/*
+!deploy/docker/education/entrypoint.sh
