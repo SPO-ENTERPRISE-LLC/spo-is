@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class UserSessionCreate(BaseModel):
-    provider_id: int = Field(gt=0)
+    provider: str = Field(min_length=1, max_length=256)
     external_id: str = Field(min_length=1)
 
 

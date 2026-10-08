@@ -1,4 +1,4 @@
-from .identity_provider import IdentityProviderCreate, IdentityProviderResponse
+from .session_provider import SessionProviderCreate, SessionProviderResponse
 from .session import (
     AuthSessionByCorporateIdCreate,
     AuthSessionByLoginCreate,

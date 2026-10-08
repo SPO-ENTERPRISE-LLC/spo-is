@@ -2,13 +2,7 @@
 name = "lab-flow"
 version = "0.1.0"
 requires-python = ">=3.13"
-dependencies = [
-    "aiosqlite>=0.22.1",
-    "fastapi[standard]>=0.141.1",
-    "pwdlib[argon2]>=0.3.1",
-    "pydantic-config>=0.4.0",
-    "sqlalchemy>=2.0.54",
-]
+dependencies = []
 
 [tool.uv.workspace]
 members = [

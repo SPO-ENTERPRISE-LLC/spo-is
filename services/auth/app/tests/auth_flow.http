@@ -37,7 +37,7 @@ GET {{baseUrl}}/users/{{user_id}}
 
 ### 4. Привязываем Telegram-аккаунт к пользователю
 
-POST {{baseUrl}}/auth/identities
+POST {{baseUrl}}/auth/sessions
 Content-Type: application/json
 
 {
@@ -48,29 +48,29 @@ Content-Type: application/json
 }
 
 > {%
-    client.global.set("identity_id", response.body.id);
+    client.global.set("session_id", response.body.id);
 %}
 
 
-### 5. Получаем все identities пользователя
+### 5. Получаем все сессии пользователя
 
-GET {{baseUrl}}/users/{{user_id}}/identities
+GET {{baseUrl}}/users/{{user_id}}/sessions
 
 
 ### 6. Ищем внутреннего пользователя по Telegram ID
 
-GET {{baseUrl}}/auth/identities?provider=telegram&external_id=845021337
+GET {{baseUrl}}/auth/sessions?provider=telegram&external_id=845021337
 
 
-### 7. Отзываем Telegram identity
+### 7. Отзываем Telegram-сессию
 
-DELETE {{baseUrl}}/auth/identities/{{identity_id}}
+DELETE {{baseUrl}}/sessions/{{session_id}}
 
 
-### 8. Проверяем, что отозванная identity больше не находится
-# Ожидаемый результат: 404 Identity not found
+### 8. Проверяем, что отозванная сессия больше не находится
+# Ожидаемый результат: 404 Session not found
 
-GET {{baseUrl}}/auth/identities?provider=telegram&external_id=845021337
+GET {{baseUrl}}/auth/sessions?provider=telegram&external_id=845021337
 
 
 ### 9. Отключаем пользователя

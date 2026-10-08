@@ -5,14 +5,14 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from service_auth.db.database import get_session
-from service_auth.models import UserSession
+from app.db.database import get_session
+from app.models import UserSession
 
-from service_auth.repository.identity_provider import IdentityProviderRepository
-from service_auth.repository.session import UserSessionRepository
-from service_auth.repository.user import UserRepository
+from app.repository.session_provider import SessionProviderRepository
+from app.repository.session import UserSessionRepository
+from app.repository.user import UserRepository
 
-from service_auth.schemas.session import UserSessionCreate, UserSessionResponse
+from app.schemas.session import UserSessionCreate, UserSessionResponse
 
 router = APIRouter(tags=["user sessions"])
 
@@ -49,8 +49,8 @@ async def create_user_session(
             status_code=status.HTTP_404_NOT_FOUND, detail="User not found",
         )
 
-    provider = await IdentityProviderRepository(db_session).get_by_id(
-        payload.provider_id
+    provider = await SessionProviderRepository(db_session).get_by_name(
+        payload.provider
     )
 
     if provider is None:
@@ -61,7 +61,7 @@ async def create_user_session(
     repository = UserSessionRepository(db_session)
 
     existing_session = await repository.get_active_by_provider_and_external_id(
-        payload.provider_id,
+        provider.id,
         payload.external_id,
     )
     if existing_session is not None:
@@ -73,7 +73,7 @@ async def create_user_session(
     try:
         user_session = await repository.create(
             user_id=user_id,
-            provider_id=payload.provider_id,
+            provider_id=provider.id,
             external_id=payload.external_id,
         )
         await db_session.commit()

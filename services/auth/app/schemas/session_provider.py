@@ -1,10 +1,10 @@
 from pydantic import BaseModel, Field
 
 
-class IdentityProviderCreate(BaseModel):
+class SessionProviderCreate(BaseModel):
     name: str = Field(min_length=1, max_length=256)
 
 
-class IdentityProviderResponse(BaseModel):
+class SessionProviderResponse(BaseModel):
     id: int
     name: str

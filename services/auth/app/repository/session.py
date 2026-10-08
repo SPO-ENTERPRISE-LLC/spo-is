@@ -4,7 +4,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from service_auth.models import UserSession
+from app.models import UserSession
 
 
 class UserSessionRepository:
@@ -40,21 +40,26 @@ class UserSessionRepository:
             )
         ).one_or_none()
 
+
     async def get_by_user_provider_and_external_id(
         self,
         user_id: UUID,
         provider_id: int,
         external_id: str,
-    ) -> UserSession | None:
-        return (
-            await self.db_session.scalars(
-                select(UserSession).where(
-                    UserSession.user_id == user_id,
-                    UserSession.provider_id == provider_id,
-                    UserSession.external_id == external_id,
+    ) -> list[UserSession]:
+        return list(
+            (
+                await self.db_session.scalars(
+                    select(UserSession)
+                    .where(
+                        UserSession.user_id == user_id,
+                        UserSession.provider_id == provider_id,
+                        UserSession.external_id == external_id,
+                    )
+                    .order_by(UserSession.created_at.desc())
                 )
-            )
-        ).one_or_none()
+            ).all()
+        )
 
     async def create(
         self,
@@ -81,11 +86,5 @@ class UserSessionRepository:
         if user_session is not None and user_session.revoked_at is None:
             user_session.revoked_at = datetime.now(timezone.utc)
             await self.db_session.flush()
-
-        return user_session
-
-    async def restore(self, user_session: UserSession) -> UserSession:
-        user_session.revoked_at = None
-        await self.db_session.flush()
 
         return user_session

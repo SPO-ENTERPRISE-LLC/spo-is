@@ -6,11 +6,11 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from service_auth.services.passwords import hash_password
-from service_auth.db.database import get_session
-from service_auth.models import User
-from service_auth.repository.user import UserRepository
-from service_auth.schemas.user import UserResponse, UserCreate
+from app.utils.passwords import hash_password
+from app.db.database import get_session
+from app.models import User
+from app.repository.user import UserRepository
+from app.schemas.user import UserResponse, UserCreate
 
 router = APIRouter(prefix="/users", tags=["users"])
 

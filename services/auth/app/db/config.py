@@ -1,7 +1,7 @@
 from pathlib import Path
 from pydantic_config import SettingsModel, SettingsConfig
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
 class Settings(SettingsModel):
@@ -24,7 +24,9 @@ class Settings(SettingsModel):
             f"@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
         )
 
-    model_config = SettingsConfig(env_file=".env")
+    model_config = SettingsConfig(
+        env_file=BASE_DIR / ".env"
+    )
 
 
 settings = Settings()

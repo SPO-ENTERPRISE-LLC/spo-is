@@ -6,15 +6,15 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from service_auth.services.passwords import verify_password
-from service_auth.db.database import get_session
-from service_auth.models import UserSession
+from app.utils.passwords import verify_password
+from app.db.database import get_session
+from app.models import UserSession
 
-from service_auth.repository.identity_provider import IdentityProviderRepository
-from service_auth.repository.session import UserSessionRepository
-from service_auth.repository.user import UserRepository
+from app.repository.session_provider import SessionProviderRepository
+from app.repository.session import UserSessionRepository
+from app.repository.user import UserRepository
 
-from service_auth.schemas.session import (
+from app.schemas.session import (
     AuthSessionByCorporateIdCreate,
     AuthSessionCreate,
     AuthSessionLookupQuery,
@@ -59,7 +59,7 @@ async def create_auth_session(
             detail="Invalid credentials",
         )
 
-    provider_repository = IdentityProviderRepository(db_session)
+    provider_repository = SessionProviderRepository(db_session)
     provider = await provider_repository.get_by_name(payload.provider)
 
     if provider is None:
@@ -79,22 +79,12 @@ async def create_auth_session(
             detail="Session already exists",
         )
 
-    existing_session = await session_repository.get_by_user_provider_and_external_id(
-        user.id,
-        provider.id,
-        payload.external_id,
-    )
-
     try:
-        if existing_session is not None:
-            user_session = await session_repository.restore(existing_session)
-
-        else:
-            user_session = await session_repository.create(
-                user_id=user.id,
-                provider_id=provider.id,
-                external_id=payload.external_id,
-            )
+        user_session = await session_repository.create(
+            user_id=user.id,
+            provider_id=provider.id,
+            external_id=payload.external_id,
+        )
 
         await db_session.commit()
     except IntegrityError as exc:
@@ -111,7 +101,7 @@ async def get_auth_session(
     query: Annotated[AuthSessionLookupQuery, Query()],
     db_session: DbSessionDep,
 ) -> AuthSessionLookupResponse:
-    provider = await IdentityProviderRepository(db_session).get_by_name(query.provider)
+    provider = await SessionProviderRepository(db_session).get_by_name(query.provider)
 
     if provider is None:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -122,7 +112,7 @@ async def get_auth_session(
         provider.id,
         query.external_id,
     )
-    if user_session is None or user_session.revoked_at is not None:
+    if user_session is None:
         raise HTTPException(status_code=404, detail="Session not found")
 
     user = await UserRepository(db_session).get_by_id(user_session.user_id)

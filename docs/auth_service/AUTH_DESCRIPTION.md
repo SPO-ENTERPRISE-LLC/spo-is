@@ -2,11 +2,9 @@
 
 ### Запуск
 
-Установить зависимости и запустить приложение из корня проекта:
-
+Запустить приложение из корня репозитория:
 ```shell
-uv sync
-uv run uvicorn service_auth.main:app --reload
+uv run --package auth-service uvicorn main:app_auth --app-dir services/auth --reload
 ```
 
 После запуска:
@@ -14,9 +12,12 @@ uv run uvicorn service_auth.main:app --reload
 - Swagger UI: http://127.0.0.1:8000/docs
 - OpenAPI: http://127.0.0.1:8000/openapi.json
 
+Импорты сервиса начинаются с `services.auth`. Поэтому в PyCharm папка
+всего репозитория `spo-is` должна быть указана как Sources Root, а не `services/auth`.
+
 ### Переменные окружения
 
-Для SQLite достаточно файла `../../../.env`:
+Для SQLite достаточно файла `../../../../.env`:
 
 ```dotenv
 DB_TYPE=sqlite
@@ -48,5 +49,5 @@ DB_NAME=Authdb
 | `GET` | `/users/{user_id}/sessions` | Получить сессии пользователя |
 | `POST` | `/users/{user_id}/sessions` | Добавить сессию пользователю |
 | `DELETE` | `/sessions/{session_id}` | Отозвать сессию |
-| `POST` | `/auth/sessions` | Создать или восстановить сессию через `login` или `corporate_id` и пароль |
+| `POST` | `/auth/sessions` | Создать новую сессию через `login` или `corporate_id` и пароль |
 | `GET` | `/auth/sessions` | Найти пользователя по `provider` и `external_id` |

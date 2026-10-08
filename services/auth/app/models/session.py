@@ -1,7 +1,7 @@
 from uuid import UUID, uuid4
 
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import ForeignKey, Uuid, UniqueConstraint
+from sqlalchemy import ForeignKey, Index, Uuid, text
 
 from .base import Base
 from .types import create_at, revoked_at
@@ -11,11 +11,13 @@ class UserSession(Base):
     __tablename__ = "sessions"
 
     __table_args__ = (
-        UniqueConstraint(
-            "user_id",
+        Index(
+            "uq_session_active_provider_external_id",
             "provider_id",
             "external_id",
-            name="uq_session_user_provider_external_id",
+            unique=True,
+            sqlite_where=text("revoked_at IS NULL"),
+            postgresql_where=text("revoked_at IS NULL"),
         ),
     )
 
@@ -30,7 +32,7 @@ class UserSession(Base):
     )
 
     provider_id: Mapped[int] = mapped_column(
-        ForeignKey("identity_providers.id"),
+        ForeignKey("session_providers.id"),
     )
 
     external_id: Mapped[str]

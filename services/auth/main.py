@@ -3,16 +3,16 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy import event
 
-from service_auth.api.routes.auth_sessions import router as auth_sessions_router
-from service_auth.api.routes.sessions import router as user_sessions_router
-from service_auth.api.routes.users import router as users_router
-from service_auth.api.routes.identity_providers import (
+from app.api.routes.auth_sessions import router as auth_sessions_router
+from app.api.routes.sessions import router as user_sessions_router
+from app.api.routes.users import router as users_router
+from app.api.routes.session_providers import (
     router as identity_providers_router,
 )
 
-from service_auth.db.database import engine
+from app.db.database import engine
 
-from service_auth.models.base import Base
+from app.models import Base
 
 # TEMP
 if engine.sync_engine.dialect.name == "sqlite":
@@ -32,9 +32,10 @@ async def lifespan(app: FastAPI):
     finally:
         await engine.dispose()
 
+# uv run --package auth-service uvicorn main:app_auth --app-dir services/auth --reload
 
-app = FastAPI(lifespan=lifespan)
-app.include_router(auth_sessions_router)
-app.include_router(identity_providers_router)
-app.include_router(user_sessions_router)
-app.include_router(users_router)
+app_auth = FastAPI(lifespan=lifespan)
+app_auth.include_router(auth_sessions_router)
+app_auth.include_router(identity_providers_router)
+app_auth.include_router(user_sessions_router)
+app_auth.include_router(users_router)
