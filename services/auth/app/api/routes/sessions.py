@@ -88,7 +88,7 @@ async def create_user_session(
     return user_session
 
 @router.delete(
-    "/sessions/{session_id}",
+    "/auth/sessions/{session_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
 async def revoke_session(session_id: UUID, db_session: DbSessionDep) -> None:

@@ -44,10 +44,10 @@ DB_NAME=Authdb
 | `POST` | `/users` | Создать пользователя |
 | `GET` | `/users/{user_id}` | Получить пользователя |
 | `DELETE` | `/users/{user_id}` | Деактивировать пользователя |
-| `GET` | `/identity-providers` | Получить провайдеров |
-| `POST` | `/identity-providers` | Создать провайдера |
+| `GET` | `/auth/providers` | Получить провайдеров |
+| `POST` | `/auth/providers` | Создать провайдера |
 | `GET` | `/users/{user_id}/sessions` | Получить сессии пользователя |
 | `POST` | `/users/{user_id}/sessions` | Добавить сессию пользователю |
-| `DELETE` | `/sessions/{session_id}` | Отозвать сессию |
+| `DELETE` | `/auth/sessions/{session_id}` | Отозвать сессию |
 | `POST` | `/auth/sessions` | Создать новую сессию через `login` или `corporate_id` и пароль |
-| `GET` | `/auth/sessions` | Найти пользователя по `provider` и `external_id` |
+| `GET` | `/auth/sessions/current` | Найти пользователя по `provider` и `external_id` |

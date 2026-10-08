@@ -96,7 +96,7 @@ async def create_auth_session(
 
     return user_session
 
-@router.get("", response_model=AuthSessionLookupResponse)
+@router.get("/current", response_model=AuthSessionLookupResponse)
 async def get_auth_session(
     query: Annotated[AuthSessionLookupQuery, Query()],
     db_session: DbSessionDep,

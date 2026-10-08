@@ -15,7 +15,7 @@ from app.schemas.session_provider import (
     SessionProviderResponse,
 )
 
-router = APIRouter(prefix="/session-providers", tags=["identity providers"])
+router = APIRouter(prefix="/auth/providers", tags=["identity providers"])
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
