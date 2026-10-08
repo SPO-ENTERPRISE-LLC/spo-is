@@ -10,16 +10,6 @@ from .types import create_at, revoked_at
 class UserSession(Base):
     __tablename__ = "sessions"
 
-    __table_args__ = (
-        Index(
-            "uq_session_active_provider_external_id",
-            "provider_id",
-            "external_id",
-            unique=True,
-            sqlite_where=text("revoked_at IS NULL"),
-            postgresql_where=text("revoked_at IS NULL"),
-        ),
-    )
 
     id: Mapped[UUID] = mapped_column(
         Uuid,
