@@ -46,8 +46,6 @@ DB_NAME=Authdb
 | `DELETE` | `/users/{user_id}` | Деактивировать пользователя |
 | `GET` | `/auth/providers` | Получить провайдеров |
 | `POST` | `/auth/providers` | Создать провайдера |
-| `GET` | `/users/{user_id}/sessions` | Получить сессии пользователя |
-| `POST` | `/users/{user_id}/sessions` | Добавить сессию пользователю |
 | `DELETE` | `/auth/sessions/{session_id}` | Отозвать сессию |
 | `POST` | `/auth/sessions` | Создать новую сессию через `login` или `corporate_id` и пароль |
 | `GET` | `/auth/sessions/current` | Найти пользователя по `provider` и `external_id` |

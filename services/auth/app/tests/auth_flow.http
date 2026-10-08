@@ -1,12 +1,29 @@
 @baseUrl = http://127.0.0.1:8000
 
+### 0. Создаём уникальные значения для текущего запуска
+
+GET {{baseUrl}}/auth/providers
+
+> {%
+    client.test("API доступен", function () {
+        client.assert(response.status === 200, "Ожидался HTTP 200");
+    });
+
+    const runId = Date.now().toString();
+    client.global.set("flow_provider", "telegram-flow-" + runId);
+    client.global.set("flow_login", "ivan-flow-" + runId);
+    client.global.set("flow_corporate_id", "student-flow-" + runId);
+    client.global.set("flow_external_id", "external-flow-" + runId);
+%}
+
+
 ### 1. Создаём провайдера Telegram
 
-POST {{baseUrl}}/identity-providers
+POST {{baseUrl}}/auth/providers
 Content-Type: application/json
 
 {
-  "name": "telegram"
+  "name": "{{flow_provider}}"
 }
 
 > {%
@@ -20,9 +37,9 @@ POST {{baseUrl}}/users
 Content-Type: application/json
 
 {
-  "login": "ivan",
+  "login": "{{flow_login}}",
   "password": "secret-password",
-  "corporate_id": "student-123"
+  "corporate_id": "{{flow_corporate_id}}"
 }
 
 > {%
@@ -41,10 +58,10 @@ POST {{baseUrl}}/auth/sessions
 Content-Type: application/json
 
 {
-  "corporate_id": "student-123",
+  "corporate_id": "{{flow_corporate_id}}",
   "password": "secret-password",
-  "provider": "telegram",
-  "external_id": "845021337"
+  "provider": "{{flow_provider}}",
+  "external_id": "{{flow_external_id}}"
 }
 
 > {%
@@ -52,25 +69,9 @@ Content-Type: application/json
 %}
 
 
-### 5. Получаем все сессии пользователя
-
-GET {{baseUrl}}/users/{{user_id}}/sessions
-
-
 ### 6. Ищем внутреннего пользователя по Telegram ID
 
-GET {{baseUrl}}/auth/sessions?provider=telegram&external_id=845021337
-
-
-### 7. Отзываем Telegram-сессию
-
-DELETE {{baseUrl}}/sessions/{{session_id}}
-
-
-### 8. Проверяем, что отозванная сессия больше не находится
-# Ожидаемый результат: 404 Session not found
-
-GET {{baseUrl}}/auth/sessions?provider=telegram&external_id=845021337
+GET {{baseUrl}}/auth/sessions/current?provider={{flow_provider}}&external_id={{flow_external_id}}
 
 
 ### 9. Отключаем пользователя
@@ -82,3 +83,13 @@ DELETE {{baseUrl}}/users/{{user_id}}
 # В ответе is_active должен быть false
 
 GET {{baseUrl}}/users/{{user_id}}
+
+### 7. Отзываем Telegram-сессию
+
+DELETE {{baseUrl}}/auth/sessions/{{session_id}}
+
+
+### 8. Проверяем, что отозванная сессия больше не находится
+# Ожидаемый результат: 404 Session not found
+
+GET {{baseUrl}}/auth/sessions/current?provider={{flow_provider}}&external_id={{flow_external_id}}

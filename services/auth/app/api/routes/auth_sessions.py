@@ -1,4 +1,5 @@
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.concurrency import run_in_threadpool
@@ -59,8 +60,7 @@ async def create_auth_session(
             detail="Invalid credentials",
         )
 
-    provider_repository = SessionProviderRepository(db_session)
-    provider = await provider_repository.get_by_name(payload.provider)
+    provider = await SessionProviderRepository(db_session).get_by_name(payload.provider)
 
     if provider is None:
         raise HTTPException(
@@ -124,3 +124,16 @@ async def get_auth_session(
         session_id=user_session.id,
         corporate_id=user.corporate_id,
     )
+
+
+@router.delete(
+    "/{session_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def revoke_session(session_id: UUID, db_session: DbSessionDep) -> None:
+    user_session = await UserSessionRepository(db_session).revoke(session_id)
+
+    if user_session is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    await db_session.commit()

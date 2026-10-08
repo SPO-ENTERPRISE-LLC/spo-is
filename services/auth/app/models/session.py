@@ -1,7 +1,7 @@
 from uuid import UUID, uuid4
 
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import ForeignKey, Index, Uuid, text
+from sqlalchemy import ForeignKey, Uuid
 
 from .base import Base
 from .types import create_at, revoked_at
@@ -9,7 +9,6 @@ from .types import create_at, revoked_at
 
 class UserSession(Base):
     __tablename__ = "sessions"
-
 
     id: Mapped[UUID] = mapped_column(
         Uuid,

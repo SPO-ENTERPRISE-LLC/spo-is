@@ -4,7 +4,6 @@ from fastapi import FastAPI
 from sqlalchemy import event
 
 from app.api.routes.auth_sessions import router as auth_sessions_router
-from app.api.routes.sessions import router as user_sessions_router
 from app.api.routes.users import router as users_router
 from app.api.routes.session_providers import (
     router as identity_providers_router,
@@ -37,5 +36,4 @@ async def lifespan(app: FastAPI):
 app_auth = FastAPI(lifespan=lifespan)
 app_auth.include_router(auth_sessions_router)
 app_auth.include_router(identity_providers_router)
-app_auth.include_router(user_sessions_router)
 app_auth.include_router(users_router)

@@ -4,11 +4,6 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 
-class UserSessionCreate(BaseModel):
-    provider: str = Field(min_length=1, max_length=256)
-    external_id: str = Field(min_length=1)
-
-
 class UserSessionResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

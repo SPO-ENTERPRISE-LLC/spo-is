@@ -5,7 +5,6 @@ from .session import (
     AuthSessionCreate,
     AuthSessionLookupQuery,
     AuthSessionLookupResponse,
-    UserSessionCreate,
     UserSessionResponse,
 )
 from .user import UserCreate, UserResponse
