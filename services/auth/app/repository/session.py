@@ -41,26 +41,6 @@ class UserSessionRepository:
         ).one_or_none()
 
 
-    async def get_by_user_provider_and_external_id(
-        self,
-        user_id: UUID,
-        provider_id: int,
-        external_id: str,
-    ) -> list[UserSession]:
-        return list(
-            (
-                await self.db_session.scalars(
-                    select(UserSession)
-                    .where(
-                        UserSession.user_id == user_id,
-                        UserSession.provider_id == provider_id,
-                        UserSession.external_id == external_id,
-                    )
-                    .order_by(UserSession.created_at.desc())
-                )
-            ).all()
-        )
-
     async def create(
         self,
         user_id: UUID,
