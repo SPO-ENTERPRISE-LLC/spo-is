@@ -1,3 +1,6 @@
 .idea
+.jbeval
 .venv
 _tmp
+.env
+Authdb

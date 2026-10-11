@@ -1,0 +1,96 @@
+@baseUrl = http://127.0.0.1:8000
+
+# Запускайте запросы по порядку: следующие шаги используют созданные ранее данные.
+
+### 1. Список провайдеров
+
+GET {{baseUrl}}/auth/providers
+
+> {%
+    client.test("Список провайдеров", function () {
+        client.assert(response.status === 200, "Ожидался HTTP 200");
+    });
+
+    // Уникальные данные позволяют повторять сценарий без очистки БД.
+    const runId = Date.now().toString();
+    client.global.set("flow_provider", "telegram-flow-" + runId);
+    client.global.set("flow_login", "ivan-flow-" + runId);
+    client.global.set("flow_corporate_id", "student-flow-" + runId);
+    client.global.set("flow_external_id", "external-flow-" + runId);
+%}
+
+
+### 2. Создание провайдера
+
+POST {{baseUrl}}/auth/providers
+Content-Type: application/json
+
+{
+  "name": "{{flow_provider}}"
+}
+
+> {%
+    client.global.set("provider_id", response.body.id);
+%}
+
+
+### 3. Создание пользователя с corporate_id
+
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "login": "{{flow_login}}",
+  "password": "secret-password",
+  "corporate_id": "{{flow_corporate_id}}"
+}
+
+> {%
+    client.global.set("user_id", response.body.id);
+%}
+
+
+### 4. Получение созданного пользователя
+
+GET {{baseUrl}}/users/{{user_id}}
+
+
+### 5. Вход по corporate_id
+
+POST {{baseUrl}}/auth/sessions
+Content-Type: application/json
+
+{
+  "corporate_id": "{{flow_corporate_id}}",
+  "password": "secret-password",
+  "provider": "{{flow_provider}}",
+  "external_id": "{{flow_external_id}}"
+}
+
+> {%
+    client.global.set("session_id", response.body.id);
+%}
+
+
+### 6. Поиск активной сессии
+
+GET {{baseUrl}}/auth/sessions/current?provider={{flow_provider}}&external_id={{flow_external_id}}
+
+
+### 7. Отключение пользователя
+
+DELETE {{baseUrl}}/users/{{user_id}}
+
+
+### 8. Отключённый пользователь: is_active = false
+
+GET {{baseUrl}}/users/{{user_id}}
+
+### 9. Повторный отзыв сессии после отключения пользователя
+
+DELETE {{baseUrl}}/auth/sessions/{{session_id}}
+
+
+### 10. Поиск сессии после отключения пользователя и повторного отзыва: HTTP 404
+
+GET {{baseUrl}}/auth/sessions/current?provider={{flow_provider}}&external_id={{flow_external_id}}
