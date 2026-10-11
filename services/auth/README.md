@@ -1,4 +1,4 @@
-# Auth API
+# Auth Service
 
 ### Запуск
 
