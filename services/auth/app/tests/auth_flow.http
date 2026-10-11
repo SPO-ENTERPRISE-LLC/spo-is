@@ -1,14 +1,17 @@
 @baseUrl = http://127.0.0.1:8000
 
-### 0. Создаём уникальные значения для текущего запуска
+# Запускайте запросы по порядку: следующие шаги используют созданные ранее данные.
+
+### 1. Список провайдеров
 
 GET {{baseUrl}}/auth/providers
 
 > {%
-    client.test("API доступен", function () {
+    client.test("Список провайдеров", function () {
         client.assert(response.status === 200, "Ожидался HTTP 200");
     });
 
+    // Уникальные данные позволяют повторять сценарий без очистки БД.
     const runId = Date.now().toString();
     client.global.set("flow_provider", "telegram-flow-" + runId);
     client.global.set("flow_login", "ivan-flow-" + runId);
@@ -17,7 +20,7 @@ GET {{baseUrl}}/auth/providers
 %}
 
 
-### 1. Создаём провайдера Telegram
+### 2. Создание провайдера
 
 POST {{baseUrl}}/auth/providers
 Content-Type: application/json
@@ -31,7 +34,7 @@ Content-Type: application/json
 %}
 
 
-### 2. Создаём внутреннего пользователя
+### 3. Создание пользователя с corporate_id
 
 POST {{baseUrl}}/users
 Content-Type: application/json
@@ -47,12 +50,12 @@ Content-Type: application/json
 %}
 
 
-### 3. Получаем созданного пользователя
+### 4. Получение созданного пользователя
 
 GET {{baseUrl}}/users/{{user_id}}
 
 
-### 4. Привязываем Telegram-аккаунт к пользователю
+### 5. Вход по corporate_id
 
 POST {{baseUrl}}/auth/sessions
 Content-Type: application/json
@@ -69,27 +72,25 @@ Content-Type: application/json
 %}
 
 
-### 6. Ищем внутреннего пользователя по Telegram ID
+### 6. Поиск активной сессии
 
 GET {{baseUrl}}/auth/sessions/current?provider={{flow_provider}}&external_id={{flow_external_id}}
 
 
-### 9. Отключаем пользователя
+### 7. Отключение пользователя
 
 DELETE {{baseUrl}}/users/{{user_id}}
 
 
-### 10. Проверяем пользователя
-# В ответе is_active должен быть false
+### 8. Отключённый пользователь: is_active = false
 
 GET {{baseUrl}}/users/{{user_id}}
 
-### 7. Отзываем Telegram-сессию
+### 9. Повторный отзыв сессии после отключения пользователя
 
 DELETE {{baseUrl}}/auth/sessions/{{session_id}}
 
 
-### 8. Проверяем, что отозванная сессия больше не находится
-# Ожидаемый результат: 404 Session not found
+### 10. Поиск сессии после отключения пользователя и повторного отзыва: HTTP 404
 
 GET {{baseUrl}}/auth/sessions/current?provider={{flow_provider}}&external_id={{flow_external_id}}

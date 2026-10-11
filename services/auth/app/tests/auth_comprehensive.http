@@ -1,17 +1,18 @@
 @baseUrl = http://127.0.0.1:8000
 
-###  HTTP-тест Auth Service
+# Запускайте запросы по порядку: следующие шаги используют созданные ранее данные.
 
-### 0. Проверяем API и создаём уникальные значения для текущего запуска
+### 1. Список провайдеров
 
 GET {{baseUrl}}/auth/providers
 
 > {%
-    client.test("API доступен", function () {
+    client.test("Список провайдеров", function () {
         client.assert(response.status === 200, "Ожидался HTTP 200");
         client.assert(Array.isArray(response.body), "Ответ должен быть массивом");
     });
 
+    // Уникальные данные позволяют повторять сценарий без очистки БД.
     const runId = Date.now().toString();
     client.global.set("run_id", runId);
     client.global.set("provider_main", "telegram-http-" + runId);
@@ -28,7 +29,7 @@ GET {{baseUrl}}/auth/providers
 %}
 
 
-### 1. Создаём основной provider
+### 2. Создание основного провайдера
 
 POST {{baseUrl}}/auth/providers
 Content-Type: application/json
@@ -38,16 +39,16 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Основной provider создан", function () {
+    client.test("Создание основного провайдера", function () {
         client.assert(response.status === 201, "Ожидался HTTP 201");
-        client.assert(response.body.id > 0, "provider id должен быть положительным");
-        client.assert(response.body.name === client.global.get("provider_main"), "Имя provider не совпало");
+        client.assert(response.body.id > 0, "Идентификатор провайдера должен быть положительным");
+        client.assert(response.body.name === client.global.get("provider_main"), "Имя провайдера не совпало");
     });
     client.global.set("provider_main_id", response.body.id);
 %}
 
 
-### 2. Создаём второй provider для проверки составного ключа
+### 3. Создание второго провайдера
 
 POST {{baseUrl}}/auth/providers
 Content-Type: application/json
@@ -57,15 +58,15 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Второй provider создан", function () {
+    client.test("Создание второго провайдера", function () {
         client.assert(response.status === 201, "Ожидался HTTP 201");
-        client.assert(response.body.id !== Number(client.global.get("provider_main_id")), "У providers должны быть разные id");
+        client.assert(response.body.id !== Number(client.global.get("provider_main_id")), "Идентификаторы провайдеров должны различаться");
     });
     client.global.set("provider_second_id", response.body.id);
 %}
 
 
-### 3. Повторное имя provider запрещено
+### 4. Повторное создание провайдера с тем же именем
 
 POST {{baseUrl}}/auth/providers
 Content-Type: application/json
@@ -75,14 +76,14 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Дубликат provider отклонён", function () {
+    client.test("Повторное создание провайдера с тем же именем", function () {
         client.assert(response.status === 409, "Ожидался HTTP 409");
         client.assert(response.body.detail === "Identity provider already exists", "Неожиданный detail");
     });
 %}
 
 
-### 4. Пустое имя provider отклоняется валидацией
+### 5. Создание провайдера с пустым именем
 
 POST {{baseUrl}}/auth/providers
 Content-Type: application/json
@@ -92,13 +93,13 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Пустое имя provider отклонено", function () {
+    client.test("Создание провайдера с пустым именем", function () {
         client.assert(response.status === 422, "Ожидался HTTP 422");
     });
 %}
 
 
-### 5. Создаём первого пользователя
+### 6. Публичные данные созданного пользователя
 
 POST {{baseUrl}}/users
 Content-Type: application/json
@@ -110,7 +111,7 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Первый пользователь создан безопасно", function () {
+    client.test("Публичные данные созданного пользователя", function () {
         client.assert(response.status === 201, "Ожидался HTTP 201");
         client.assert(response.body.login === client.global.get("login_first"), "login не совпал");
         client.assert(response.body.corporate_id === client.global.get("corp_first"), "corporate_id не совпал");
@@ -124,7 +125,7 @@ Content-Type: application/json
 %}
 
 
-### 6. Создаём второго пользователя
+### 7. Создание второго пользователя
 
 POST {{baseUrl}}/users
 Content-Type: application/json
@@ -136,7 +137,7 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Второй пользователь создан", function () {
+    client.test("Создание второго пользователя", function () {
         client.assert(response.status === 201, "Ожидался HTTP 201");
         client.assert(response.body.id !== client.global.get("user_first_id"), "UUID пользователей должны различаться");
     });
@@ -144,7 +145,7 @@ Content-Type: application/json
 %}
 
 
-### 7. Пользователь без corporate_id допустим
+### 8. Создание пользователя без corporate_id
 
 POST {{baseUrl}}/users
 Content-Type: application/json
@@ -155,14 +156,14 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Пользователь без corporate_id создан", function () {
+    client.test("Создание пользователя без corporate_id", function () {
         client.assert(response.status === 201, "Ожидался HTTP 201");
         client.assert(response.body.corporate_id === null, "corporate_id должен быть null");
     });
 %}
 
 
-### 8. Дубликат login запрещён
+### 9. Создание пользователя с занятым login
 
 POST {{baseUrl}}/users
 Content-Type: application/json
@@ -174,14 +175,14 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Дубликат login отклонён", function () {
+    client.test("Создание пользователя с занятым login", function () {
         client.assert(response.status === 409, "Ожидался HTTP 409");
         client.assert(response.body.detail === "Login already exists", "Неожиданный detail");
     });
 %}
 
 
-### 9. Дубликат corporate_id запрещён
+### 10. Создание пользователя с занятым corporate_id
 
 POST {{baseUrl}}/users
 Content-Type: application/json
@@ -193,14 +194,14 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Дубликат corporate_id отклонён", function () {
+    client.test("Создание пользователя с занятым corporate_id", function () {
         client.assert(response.status === 409, "Ожидался HTTP 409");
         client.assert(response.body.detail === "Corporate ID already exists", "Неожиданный detail");
     });
 %}
 
 
-### 10. Пустые login и password отклоняются
+### 11. Создание пользователя с пустыми login и password
 
 POST {{baseUrl}}/users
 Content-Type: application/json
@@ -211,13 +212,13 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Невалидный пользователь отклонён", function () {
+    client.test("Создание пользователя с пустыми login и password", function () {
         client.assert(response.status === 422, "Ожидался HTTP 422");
     });
 %}
 
 
-### 11. Вход через corporate_id создаёт активную сессию
+### 12. Вход по corporate_id
 
 POST {{baseUrl}}/auth/sessions
 Content-Type: application/json
@@ -230,18 +231,18 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Сессия через corporate_id создана", function () {
+    client.test("Вход по corporate_id", function () {
         client.assert(response.status === 201, "Ожидался HTTP 201");
         client.assert(response.body.user_id === client.global.get("user_first_id"), "Неверный user_id");
         client.assert(response.body.provider_id === Number(client.global.get("provider_main_id")), "Неверный provider_id");
         client.assert(response.body.external_id === client.global.get("external_main"), "Неверный external_id");
-        client.assert(response.body.revoked_at === null, "Новая сессия не должна быть revoked");
+        client.assert(response.body.revoked_at === null, "Новая сессия должна быть активна");
     });
     client.global.set("session_main_id", response.body.id);
 %}
 
 
-### 12. Вход через login тоже работает
+### 13. Вход по login
 
 POST {{baseUrl}}/auth/sessions
 Content-Type: application/json
@@ -254,16 +255,16 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Сессия через login создана", function () {
+    client.test("Вход по login", function () {
         client.assert(response.status === 201, "Ожидался HTTP 201");
         client.assert(response.body.user_id === client.global.get("user_first_id"), "Неверный user_id");
-        client.assert(response.body.revoked_at === null, "Новая сессия не должна быть revoked");
+        client.assert(response.body.revoked_at === null, "Новая сессия должна быть активна");
     });
     client.global.set("session_login_id", response.body.id);
 %}
 
 
-### 13. Неверный пароль возвращает одинаковую безопасную ошибку
+### 14. Вход с неверным паролем
 
 POST {{baseUrl}}/auth/sessions
 Content-Type: application/json
@@ -276,14 +277,14 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Неверный пароль отклонён", function () {
+    client.test("Вход с неверным паролем", function () {
         client.assert(response.status === 401, "Ожидался HTTP 401");
         client.assert(response.body.detail === "Invalid credentials", "Неожиданный detail");
     });
 %}
 
 
-### 14. Неизвестный login не раскрывает наличие пользователя
+### 15. Вход с неизвестным login
 
 POST {{baseUrl}}/auth/sessions
 Content-Type: application/json
@@ -296,14 +297,14 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Неизвестный login отклонён", function () {
+    client.test("Вход с неизвестным login", function () {
         client.assert(response.status === 401, "Ожидался HTTP 401");
         client.assert(response.body.detail === "Invalid credentials", "Неожиданный detail");
     });
 %}
 
 
-### 15. Одновременно login и corporate_id передавать нельзя
+### 16. Вход с login и corporate_id одновременно
 
 POST {{baseUrl}}/auth/sessions
 Content-Type: application/json
@@ -317,13 +318,13 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Разрешён ровно один идентификатор пользователя", function () {
+    client.test("Вход с login и corporate_id одновременно", function () {
         client.assert(response.status === 422, "Ожидался HTTP 422");
     });
 %}
 
 
-### 16. Повторная активная связка запрещена
+### 17. Повторный вход с занятой парой provider и external_id
 
 POST {{baseUrl}}/auth/sessions
 Content-Type: application/json
@@ -336,14 +337,14 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Активный дубликат сессии отклонён", function () {
+    client.test("Повторный вход с занятой парой provider и external_id", function () {
         client.assert(response.status === 409, "Ожидался HTTP 409");
         client.assert(response.body.detail === "Session already exists", "Неожиданный detail");
     });
 %}
 
 
-### 17. Другой пользователь не может занять активный external_id того же provider
+### 18. Вход другого пользователя с занятой парой provider и external_id
 
 POST {{baseUrl}}/auth/sessions
 Content-Type: application/json
@@ -356,15 +357,14 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Активный external_id уникален внутри provider", function () {
+    client.test("Вход другого пользователя с занятой парой provider и external_id", function () {
         client.assert(response.status === 409, "Ожидался HTTP 409");
         client.assert(response.body.detail === "Session already exists", "Неожиданный detail");
     });
 %}
 
 
-### 18. Тот же external_id разрешён у другого provider
-# Так проверяем, что provider_id является частью уникальности.
+### 19. Одинаковый external_id у разных провайдеров
 
 POST {{baseUrl}}/auth/sessions
 Content-Type: application/json
@@ -377,19 +377,19 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("external_id допустим у другого provider", function () {
+    client.test("Одинаковый external_id у разных провайдеров", function () {
         client.assert(response.status === 201, "Ожидался HTTP 201");
         client.assert(response.body.provider_id === Number(client.global.get("provider_second_id")), "Неверный provider_id");
     });
 %}
 
 
-### 20. Lookup активной сессии возвращает пользователя и session_id
+### 20. Поиск активной сессии
 
 GET {{baseUrl}}/auth/sessions/current?provider={{provider_main}}&external_id={{external_main}}
 
 > {%
-    client.test("Активная сессия находится", function () {
+    client.test("Поиск активной сессии", function () {
         client.assert(response.status === 200, "Ожидался HTTP 200");
         client.assert(response.body.user_id === client.global.get("user_first_id"), "Неверный user_id");
         client.assert(response.body.session_id === client.global.get("session_main_id"), "Неверный session_id");
@@ -398,31 +398,30 @@ GET {{baseUrl}}/auth/sessions/current?provider={{provider_main}}&external_id={{e
 %}
 
 
-### 21. Отзываем основную сессию — logout
+### 21. Отзыв основной сессии
 
 DELETE {{baseUrl}}/auth/sessions/{{session_main_id}}
 
 > {%
-    client.test("Сессия отозвана", function () {
+    client.test("Отзыв основной сессии", function () {
         client.assert(response.status === 204, "Ожидался HTTP 204");
     });
 %}
 
 
-### 23. Отозванная сессия больше не находится через lookup
+### 22. Поиск отозванной сессии
 
 GET {{baseUrl}}/auth/sessions/current?provider={{provider_main}}&external_id={{external_main}}
 
 > {%
-    client.test("Отозванная сессия скрыта", function () {
+    client.test("Поиск отозванной сессии", function () {
         client.assert(response.status === 404, "Ожидался HTTP 404");
         client.assert(response.body.detail === "Session not found", "Неожиданный detail");
     });
 %}
 
 
-### 24. ГЛАВНАЯ ПРОВЕРКА: вышедший пользователь входит обратно
-# Создаётся новая строка с новым id. Прежняя остаётся с установленным revoked_at.
+### 23. Новая сессия после отзыва основной
 
 POST {{baseUrl}}/auth/sessions
 Content-Type: application/json
@@ -437,7 +436,7 @@ Content-Type: application/json
 > {%
     const previousSessionId = client.global.get("session_main_id");
 
-    client.test("Создана новая сессия после logout", function () {
+    client.test("Новая сессия после отзыва основной", function () {
         client.assert(response.status === 201, "Ожидался HTTP 201");
         client.assert(response.body.id !== previousSessionId, "Новая сессия должна иметь другой id");
         client.assert(response.body.revoked_at === null, "Новая сессия должна быть активна");
@@ -447,19 +446,19 @@ Content-Type: application/json
 %}
 
 
-### 25. После повторного входа lookup возвращает новую сессию
+### 24. Поиск новой сессии после повторного входа
 
 GET {{baseUrl}}/auth/sessions/current?provider={{provider_main}}&external_id={{external_main}}
 
 > {%
-    client.test("Новая сессия находится", function () {
+    client.test("Поиск новой сессии после повторного входа", function () {
         client.assert(response.status === 200, "Ожидался HTTP 200");
-        client.assert(response.body.session_id === client.global.get("session_main_id"), "session_id изменился");
+        client.assert(response.body.session_id === client.global.get("session_main_id"), "Вернулась другая сессия");
     });
 %}
 
 
-### 26. Создаём отдельную активную сессию
+### 25. Дополнительная сессия у второго провайдера
 
 POST {{baseUrl}}/auth/sessions
 Content-Type: application/json
@@ -472,7 +471,7 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Составная связка создана", function () {
+    client.test("Дополнительная сессия у второго провайдера", function () {
         client.assert(response.status === 201, "Ожидался HTTP 201");
         client.assert(response.body.user_id === client.global.get("user_first_id"), "Неверный user_id");
         client.assert(response.body.provider_id === Number(client.global.get("provider_second_id")), "Неверный provider_id");
@@ -482,18 +481,18 @@ Content-Type: application/json
 %}
 
 
-### 27. Отзываем строку с составной связкой
+### 26. Отзыв дополнительной сессии
 
 DELETE {{baseUrl}}/auth/sessions/{{session_tuple_id}}
 
 > {%
-    client.test("Составная связка отозвана", function () {
+    client.test("Отзыв дополнительной сессии", function () {
         client.assert(response.status === 204, "Ожидался HTTP 204");
     });
 %}
 
 
-### 28. Новая сессия может использовать связку отозванной записи
+### 27. Повторное использование пары provider и external_id после отзыва
 
 POST {{baseUrl}}/auth/sessions
 Content-Type: application/json
@@ -506,15 +505,15 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Создана новая строка после отзыва", function () {
+    client.test("Повторное использование пары provider и external_id после отзыва", function () {
         client.assert(response.status === 201, "Ожидался HTTP 201");
-        client.assert(response.body.id !== client.global.get("session_tuple_id"), "Нужен новый id");
+        client.assert(response.body.id !== client.global.get("session_tuple_id"), "Новая сессия должна иметь другой id");
         client.assert(response.body.revoked_at === null, "Новая сессия должна быть активна");
     });
 %}
 
 
-### 29. Auth endpoint отклоняет создание дубликата активной сессии
+### 28. Повторное создание дополнительной активной сессии
 
 POST {{baseUrl}}/auth/sessions
 Content-Type: application/json
@@ -527,25 +526,25 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Дубликат активной сессии отклонён", function () {
+    client.test("Повторное создание дополнительной активной сессии", function () {
         client.assert(response.status === 409, "Ожидался HTTP 409");
         client.assert(response.body.detail === "Session already exists", "Неожиданный detail");
     });
 %}
 
 
-### 30. Проверяем перенос external_id после logout: снова отзываем основную сессию
+### 29. Отзыв основной сессии перед сменой владельца external_id
 
 DELETE {{baseUrl}}/auth/sessions/{{session_main_id}}
 
 > {%
-    client.test("Основная сессия снова отозвана", function () {
+    client.test("Отзыв основной сессии перед сменой владельца external_id", function () {
         client.assert(response.status === 204, "Ожидался HTTP 204");
     });
 %}
 
 
-### 31. Второй пользователь занимает освобождённый external_id
+### 30. Вход другого пользователя с освобождённым external_id
 
 POST {{baseUrl}}/auth/sessions
 Content-Type: application/json
@@ -558,17 +557,17 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Отозванный external_id перешёл другому пользователю", function () {
+    client.test("Вход другого пользователя с освобождённым external_id", function () {
         client.assert(response.status === 201, "Ожидался HTTP 201");
         client.assert(response.body.user_id === client.global.get("user_second_id"), "Неверный новый владелец");
-        client.assert(response.body.id !== client.global.get("session_main_id"), "Для другого пользователя должна появиться другая строка");
+        client.assert(response.body.id !== client.global.get("session_main_id"), "Новая сессия должна иметь другой id");
         client.assert(response.body.revoked_at === null, "Новая сессия должна быть активна");
     });
     client.global.set("session_transferred_id", response.body.id);
 %}
 
 
-### 32. Старый владелец не может перехватить уже активную сессию
+### 31. Вход прежнего владельца с занятым external_id
 
 POST {{baseUrl}}/auth/sessions
 Content-Type: application/json
@@ -581,19 +580,19 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Старый владелец не перехватил сессию", function () {
+    client.test("Вход прежнего владельца с занятым external_id", function () {
         client.assert(response.status === 409, "Ожидался HTTP 409");
         client.assert(response.body.detail === "Session already exists", "Неожиданный detail");
     });
 %}
 
 
-### 33. Lookup возвращает нового владельца перенесённого external_id
+### 32. Поиск сессии после смены владельца external_id
 
 GET {{baseUrl}}/auth/sessions/current?provider={{provider_main}}&external_id={{external_main}}
 
 > {%
-    client.test("Lookup вернул нового владельца", function () {
+    client.test("Поиск сессии после смены владельца external_id", function () {
         client.assert(response.status === 200, "Ожидался HTTP 200");
         client.assert(response.body.user_id === client.global.get("user_second_id"), "Неверный владелец");
         client.assert(response.body.session_id === client.global.get("session_transferred_id"), "Неверная сессия");
@@ -601,7 +600,7 @@ GET {{baseUrl}}/auth/sessions/current?provider={{provider_main}}&external_id={{e
 %}
 
 
-### 34. Создаём активную сессию перед деактивацией первого пользователя
+### 33. Создание сессии перед отключением пользователя
 
 POST {{baseUrl}}/auth/sessions
 Content-Type: application/json
@@ -614,30 +613,30 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Сессия перед деактивацией создана", function () {
+    client.test("Создание сессии перед отключением пользователя", function () {
         client.assert(response.status === 201, "Ожидался HTTP 201");
         client.assert(response.body.revoked_at === null, "Сессия должна быть активна");
     });
 %}
 
 
-### 35. Деактивируем первого пользователя
+### 34. Отключение первого пользователя
 
 DELETE {{baseUrl}}/users/{{user_first_id}}
 
 > {%
-    client.test("Пользователь деактивирован", function () {
+    client.test("Отключение первого пользователя", function () {
         client.assert(response.status === 204, "Ожидался HTTP 204");
     });
 %}
 
 
-### 36. Пользователь остался в БД, но is_active = false
+### 35. Получение отключённого пользователя
 
 GET {{baseUrl}}/users/{{user_first_id}}
 
 > {%
-    client.test("Деактивация не удаляет пользователя", function () {
+    client.test("Получение отключённого пользователя", function () {
         client.assert(response.status === 200, "Ожидался HTTP 200");
         client.assert(response.body.id === client.global.get("user_first_id"), "Вернулся другой пользователь");
         client.assert(response.body.is_active === false, "is_active должен быть false");
@@ -645,7 +644,7 @@ GET {{baseUrl}}/users/{{user_first_id}}
 %}
 
 
-### 37. Деактивированный пользователь больше не может войти
+### 36. Вход отключённого пользователя
 
 POST {{baseUrl}}/auth/sessions
 Content-Type: application/json
@@ -658,72 +657,72 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Вход деактивированного пользователя запрещён", function () {
+    client.test("Вход отключённого пользователя", function () {
         client.assert(response.status === 401, "Ожидался HTTP 401");
         client.assert(response.body.detail === "Invalid credentials", "Неожиданный detail");
     });
 %}
 
 
-### 38. Активная сессия неактивного пользователя скрыта lookup-ом
+### 37. Поиск сессии отключённого пользователя
 
 GET {{baseUrl}}/auth/sessions/current?provider={{provider_main}}&external_id={{external_inactive}}
 
 > {%
-    client.test("Сессия неактивного пользователя не находится", function () {
+    client.test("Поиск сессии отключённого пользователя", function () {
         client.assert(response.status === 404, "Ожидался HTTP 404");
         client.assert(response.body.detail === "Session not found", "Неожиданный detail");
     });
 %}
 
 
-### 39. Повторная деактивация идемпотентна
+### 38. Повторное отключение пользователя
 
 DELETE {{baseUrl}}/users/{{user_first_id}}
 
 > {%
-    client.test("Повторная деактивация безопасна", function () {
+    client.test("Повторное отключение пользователя", function () {
         client.assert(response.status === 204, "Ожидался HTTP 204");
     });
 %}
 
 
-### 40. Несуществующий пользователь возвращает 404
+### 39. Получение несуществующего пользователя
 
 GET {{baseUrl}}/users/00000000-0000-0000-0000-000000000001
 
 > {%
-    client.test("Несуществующий пользователь не найден", function () {
+    client.test("Получение несуществующего пользователя", function () {
         client.assert(response.status === 404, "Ожидался HTTP 404");
         client.assert(response.body.detail === "User not found", "Неожиданный detail");
     });
 %}
 
 
-### 41. Невалидный UUID возвращает 422
+### 40. Получение пользователя с некорректным UUID
 
 GET {{baseUrl}}/users/not-a-uuid
 
 > {%
-    client.test("Невалидный UUID отклонён", function () {
+    client.test("Получение пользователя с некорректным UUID", function () {
         client.assert(response.status === 422, "Ожидался HTTP 422");
     });
 %}
 
 
-### 42. Несуществующая сессия возвращает 404
+### 41. Отзыв несуществующей сессии
 
 DELETE {{baseUrl}}/auth/sessions/00000000-0000-0000-0000-000000000001
 
 > {%
-    client.test("Несуществующая сессия не найдена", function () {
+    client.test("Отзыв несуществующей сессии", function () {
         client.assert(response.status === 404, "Ожидался HTTP 404");
         client.assert(response.body.detail === "Session not found", "Неожиданный detail");
     });
 %}
 
 
-### 43. Несуществующий provider при создании сессии возвращает 404
+### 42. Вход с несуществующим провайдером
 
 POST {{baseUrl}}/auth/sessions
 Content-Type: application/json
@@ -736,30 +735,30 @@ Content-Type: application/json
 }
 
 > {%
-    client.test("Несуществующий provider отклонён", function () {
+    client.test("Вход с несуществующим провайдером", function () {
         client.assert(response.status === 404, "Ожидался HTTP 404");
         client.assert(response.body.detail === "Identity provider not found", "Неожиданный detail");
     });
 %}
 
 
-### 44. Lookup без обязательного external_id возвращает 422
+### 43. Поиск сессии без external_id
 
 GET {{baseUrl}}/auth/sessions/current?provider={{provider_main}}
 
 > {%
-    client.test("Обязательные query-параметры проверяются", function () {
+    client.test("Поиск сессии без external_id", function () {
         client.assert(response.status === 422, "Ожидался HTTP 422");
     });
 %}
 
 
-### 45. Финально убеждаемся, что второй пользователь не пострадал
+### 44. Сессия второго пользователя после отключения первого
 
 GET {{baseUrl}}/auth/sessions/current?provider={{provider_main}}&external_id={{external_main}}
 
 > {%
-    client.test("Сессия второго пользователя продолжает работать", function () {
+    client.test("Сессия второго пользователя после отключения первого", function () {
         client.assert(response.status === 200, "Ожидался HTTP 200");
         client.assert(response.body.user_id === client.global.get("user_second_id"), "Неверный пользователь");
         client.assert(response.body.session_id === client.global.get("session_transferred_id"), "Неверная сессия");
