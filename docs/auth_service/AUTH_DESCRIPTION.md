@@ -1,4 +1,4 @@
-## Auth API
+# Auth API
 
 ### Запуск
 
@@ -12,18 +12,9 @@ uv run --package auth-service uvicorn main:app_auth --app-dir services/auth --re
 - Swagger UI: http://127.0.0.1:8000/docs
 - OpenAPI: http://127.0.0.1:8000/openapi.json
 
-Импорты сервиса начинаются с `services.auth`. Поэтому в PyCharm папка
-всего репозитория `spo-is` должна быть указана как Sources Root, а не `services/auth`.
+Сервис `auth` должен быть указан как Source Root, начало импортов `app.`
 
 ### Переменные окружения
-
-Для SQLite достаточно файла `../../../../.env`:
-
-```dotenv
-DB_TYPE=sqlite
-DB_NAME=Authdb
-```
-
 Доступные параметры:
 
 | Параметр | Описание |

@@ -15,13 +15,13 @@ from app.schemas.session_provider import (
     SessionProviderResponse,
 )
 
-router = APIRouter(prefix="/auth/providers", tags=["identity providers"])
+router = APIRouter(prefix="/auth/providers", tags=["session providers"])
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
 
 @router.get("", response_model=list[SessionProviderResponse])
-async def get_identity_providers(session: SessionDep) -> list[SessionProvider]:
+async def get_session_providers(session: SessionDep) -> list[SessionProvider]:
     return await SessionProviderRepository(session).get_all()
 
 
@@ -30,7 +30,7 @@ async def get_identity_providers(session: SessionDep) -> list[SessionProvider]:
     response_model=SessionProviderResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def create_identity_provider(
+async def create_session_provider(
     payload: SessionProviderCreate,
     session: SessionDep,
 ) -> SessionProvider:

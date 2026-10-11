@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import UserSession
@@ -48,6 +48,16 @@ class UserSessionRepository:
         await self.db_session.refresh(user_session)
 
         return user_session
+
+    async def revoke_active_by_user_id(self, user_id: UUID) -> None:
+        await self.db_session.execute(
+            update(UserSession)
+            .where(
+                UserSession.user_id == user_id,
+                UserSession.revoked_at.is_(None),
+            )
+            .values(revoked_at=datetime.now(timezone.utc))
+        )
 
     async def revoke(self, session_id: UUID) -> UserSession | None:
         user_session = await self.get_by_id(session_id)

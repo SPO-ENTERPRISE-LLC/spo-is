@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.utils.passwords import hash_password
 from app.db.database import get_session
 from app.models import User
+from app.repository.session import UserSessionRepository
 from app.repository.user import UserRepository
 from app.schemas.user import UserResponse, UserCreate
 
@@ -62,5 +63,7 @@ async def delete_user(user_id: UUID, session: SessionDep) -> None:
 
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
+
+    await UserSessionRepository(session).revoke_active_by_user_id(user_id)
 
     await session.commit()
