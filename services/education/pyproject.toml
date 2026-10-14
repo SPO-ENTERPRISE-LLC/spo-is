@@ -3,16 +3,16 @@ name = "education"
 version = "0.1.0"
 description = "Education API service"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 dependencies = [
-    "fastapi==0.115.0",
-    "uvicorn[standard]==0.30.6",
-    "sqlalchemy==2.0.35",
-    "asyncpg==0.29.0",
-    "alembic==1.13.2",
-    "pydantic==2.9.2",
-    "pydantic-settings==2.5.2",
-    "python-multipart==0.0.9",
+    "fastapi[standard]>=0.141.1",
+    "sqlalchemy>=2.0.54",
+    "asyncpg>=0.30.0",
+    "alembic>=1.14.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "python-multipart>=0.0.20",
+    "greenlet>=3.5.6",
 ]
 
 [build-system]
