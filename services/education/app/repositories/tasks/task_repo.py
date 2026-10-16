@@ -1,8 +1,8 @@
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
-from services.education.app.models.task import Task
-from services.education.app.repositories.base import BaseRepository
+from app.models.task import Task
+from app.repositories.base import BaseRepository
 
 
 class TaskRepository(BaseRepository[Task]):

@@ -3,7 +3,7 @@ from __future__ import annotations
 from sqlalchemy import ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from services.education.app.db.base import Base
+from app.db.base import Base
 
 
 class StudentGroup(Base):

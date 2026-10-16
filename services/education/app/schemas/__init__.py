@@ -1,12 +1,12 @@
-from services.education.app.schemas.files import FileOut
-from services.education.app.schemas.students import (
+from app.schemas.files import FileOut
+from app.schemas.students import (
     StudentCreate,
     StudentGroupCreate,
     StudentGroupOut,
     StudentOut,
 )
-from services.education.app.schemas.subjects import SubjectCreate, SubjectOut, WorkCreate, WorkOut
-from services.education.app.schemas.tasks import (
+from app.schemas.subjects import SubjectCreate, SubjectOut, WorkCreate, WorkOut
+from app.schemas.tasks import (
     SubmittedTaskCreate,
     SubmittedTaskOut,
     TaskCreate,

@@ -1,8 +1,8 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from services.education.app.models.subject import Subject, Work
-from services.education.app.repositories.subjects import SubjectRepository, WorkRepository
-from services.education.app.schemas.subjects import SubjectCreate, WorkCreate
+from app.models.subject import Subject, Work
+from app.repositories.subjects import SubjectRepository, WorkRepository
+from app.schemas.subjects import SubjectCreate, WorkCreate
 
 
 async def create_subject(db: AsyncSession, payload: SubjectCreate) -> Subject:

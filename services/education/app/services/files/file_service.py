@@ -2,8 +2,8 @@ import hashlib
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from services.education.app.models.file import File
-from services.education.app.repositories.files import FileRepository
+from app.models.file import File
+from app.repositories.files import FileRepository
 
 
 async def upload_file(

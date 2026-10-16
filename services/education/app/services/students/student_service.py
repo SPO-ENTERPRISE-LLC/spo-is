@@ -1,9 +1,9 @@
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from services.education.app.models.student import Student, StudentGroup
-from services.education.app.repositories.students import StudentGroupRepository, StudentRepository
-from services.education.app.schemas.students import StudentCreate, StudentGroupCreate
+from app.models.student import Student, StudentGroup
+from app.repositories.students import StudentGroupRepository, StudentRepository
+from app.schemas.students import StudentCreate, StudentGroupCreate
 
 
 async def create_group(db: AsyncSession, payload: StudentGroupCreate) -> StudentGroup:
