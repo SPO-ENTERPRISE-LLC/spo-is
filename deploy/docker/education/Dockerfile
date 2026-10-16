@@ -17,6 +17,9 @@ COPY . /app
 COPY deploy/docker/education/entrypoint.sh /education.entrypoint.sh
 RUN chmod +x /education.entrypoint.sh
 
+RUN sed -i 's/\r$//' /education.entrypoint.sh
+RUN sed -i 's/\r$//' /app/services/education/scripts/api_test.sh
+
 EXPOSE 8000
 
 ENTRYPOINT ["/education.entrypoint.sh"]

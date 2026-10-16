@@ -17,5 +17,5 @@ logs:
 restart:
 	$(COMPOSE) restart api
 
-test:      
-	$(COMPOSE) exec education-api bash services/education/scripts/api_test.sh
+test:
+	docker compose -f deploy/docker/docker-compose.yml --env-file services/education/.env exec education-api bash scripts/api_test.sh
