@@ -24,7 +24,7 @@ restart:
 	$(COMPOSE) restart auth-api education-api
 
 test-edu:      
-	$(COMPOSE) exec education-api bash services/education/scripts/api_test.sh
+	$(COMPOSE) --env-file services/education/.env exec education-api bash scripts/api_test.sh
 
 test-auth:      
 	$(COMPOSE) exec auth-api bash services/auth/scripts/api_test.sh
