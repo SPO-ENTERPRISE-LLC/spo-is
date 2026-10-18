@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from services.education.app.db.session import get_db
-from services.education.app.schemas.subjects import WorkCreate, WorkOut
-from services.education.app.services.subjects import subject_service
+from app.db.session import get_db
+from app.schemas.subjects import WorkCreate, WorkOut
+from app.services.subjects import subject_service
 
 router = APIRouter()
 

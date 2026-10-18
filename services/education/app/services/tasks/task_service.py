@@ -1,9 +1,9 @@
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from services.education.app.models.task import SubmittedTask, Task
-from services.education.app.repositories.tasks import SubmittedTaskRepository, TaskRepository
-from services.education.app.schemas.tasks import SubmittedTaskCreate, TaskCreate
+from app.models.task import SubmittedTask, Task
+from app.repositories.tasks import SubmittedTaskRepository, TaskRepository
+from app.schemas.tasks import SubmittedTaskCreate, TaskCreate
 
 
 async def create_task(db: AsyncSession, payload: TaskCreate) -> Task:

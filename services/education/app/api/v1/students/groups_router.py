@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from services.education.app.db.session import get_db
-from services.education.app.schemas.students import StudentGroupCreate, StudentGroupOut
-from services.education.app.services.students import student_service
+from app.db.session import get_db
+from app.schemas.students import StudentGroupCreate, StudentGroupOut
+from app.services.students import student_service
 
 router = APIRouter()
 

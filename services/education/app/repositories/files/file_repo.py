@@ -1,7 +1,7 @@
 from sqlalchemy import select
 
-from services.education.app.models.file import File
-from services.education.app.repositories.base import BaseRepository
+from app.models.file import File
+from app.repositories.base import BaseRepository
 
 
 class FileRepository(BaseRepository[File]):
