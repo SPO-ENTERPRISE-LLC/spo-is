@@ -13,14 +13,6 @@ from app.db.database import engine
 
 from app.models import Base
 
-# TEMP
-if engine.sync_engine.dialect.name == "sqlite":
-    @event.listens_for(engine.sync_engine, "connect")
-    def enable_sqlite_foreign_keys(dbapi_connection, connection_record):
-        cursor = dbapi_connection.cursor()
-        cursor.execute("PRAGMA foreign_keys = ON")
-        cursor.close()
-
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -31,7 +23,7 @@ async def lifespan(app: FastAPI):
     finally:
         await engine.dispose()
 
-# uv run --package auth-service uvicorn main:app_auth --app-dir services/auth --reload
+
 
 app_auth = FastAPI(lifespan=lifespan)
 app_auth.include_router(auth_sessions_router)
