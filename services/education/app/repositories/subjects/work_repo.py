@@ -1,8 +1,8 @@
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
-from services.education.app.models.subject import Work
-from services.education.app.repositories.base import BaseRepository
+from app.models.subject import Work
+from app.repositories.base import BaseRepository
 
 
 class WorkRepository(BaseRepository[Work]):

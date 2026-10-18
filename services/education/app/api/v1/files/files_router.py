@@ -2,9 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from fastapi.responses import Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from services.education.app.db.session import get_db
-from services.education.app.schemas.files import FileOut
-from services.education.app.services.files import file_service
+from app.db.session import get_db
+from app.schemas.files import FileOut
+from app.services.files import file_service
 
 router = APIRouter()
 
