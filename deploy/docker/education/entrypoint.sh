@@ -17,11 +17,9 @@ finally:
 done
 
 echo "Postgres is up, running migrations..."
-cd /app/services/education
+cd /app
 
 PYTHONPATH=/app alembic upgrade head
-
-cd /app
 
 echo "Starting education service..."
 exec "$@"
