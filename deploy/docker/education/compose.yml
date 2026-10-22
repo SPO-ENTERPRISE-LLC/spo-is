@@ -21,17 +21,19 @@ services:
   education-api:
     container_name: education-api
     build:
-      context: ../../../              
-      dockerfile: deploy/docker/education/Dockerfile 
+      context: ../../../services/education
+      dockerfile: ../../deploy/docker/education/Dockerfile
+      additional_contexts:
+        deploy_edu: ../../../deploy/docker/education  
     restart: unless-stopped
     env_file:
-      - ../../../services/education/.env     
+      - ../../../services/education/.env
     environment:
       POSTGRES_HOST: education-db
       POSTGRES_PORT: "5432"
-      PYTHONPATH: /app/services/education 
+      PYTHONPATH: /app
     depends_on:
-      education-db: 
+      education-db:
         condition: service_healthy
     ports:
       - "${API_PORT:-8000}:8000"

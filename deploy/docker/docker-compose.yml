@@ -2,3 +2,4 @@ name: spo-is
 
 include:
   - path: ./education/compose.yml
+  - path: ./auth/compose.yml
