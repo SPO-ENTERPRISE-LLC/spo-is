@@ -1,0 +1,259 @@
+import asyncio
+from pathlib import Path
+from typing import final
+
+from aiogram import F, Router
+from aiogram.filters import CommandStart
+from aiogram.fsm.context import FSMContext
+from aiogram.fsm.state import State, StatesGroup
+from aiogram.types import CallbackQuery, Message
+
+from http_client.auth import (
+    check_user_authentication,
+    check_user_profile,
+    create_user,
+    create_user_session,
+)
+from keyboards.inline_keyboard import (
+    download_menu,
+    item_menu,
+    main_menu,
+    profile_menu,
+    tasks_menu,
+)
+
+EDUCATION_URL = "http://127.0.0.1:8000"
+
+
+@final
+class Upload(StatesGroup):
+    """http://127.0.0.1:8001
+    FSM states for receiving file uploads from the user
+    """
+
+    waiting_subject_id = State()
+    waiting_task_id = State()
+    waiting_user_id = State()
+    waiting_file = State()
+
+
+@final
+class Text(StatesGroup):
+    """
+    FSM states for creating a Student entity (group + ID)
+    """
+
+    waiting_user_login = State()
+    waiting_user_password = State()
+
+
+main_router = Router()
+
+
+async def start_message(message: Message) -> None:
+    """
+    Handle the start message and show the main menu
+    """
+    await message.answer(text="Бот по загрузке лаб", reply_markup=await main_menu())
+
+
+@main_router.message(CommandStart())
+async def authentication_user(message: Message, state: FSMContext) -> None:
+    """
+    Handle the /start command and check user authentication
+
+    :param message: incoming message from telegram by /start
+    :return: None
+    """
+    telegram_id: str = str(message.from_user.id)
+
+    is_authorized = await check_user_authentication(telegram_id)
+    if is_authorized:
+        await message.answer("Вы уже авторизованы!")
+        await start_message(message)
+        return
+    await message.answer("Введите ваш логин")
+    print(f"Статус авторизации для {telegram_id} : {is_authorized}")  # Полезный лог
+    await state.set_state(Text.waiting_user_login)
+
+
+@main_router.message(Text.waiting_user_login, F.text)
+async def edit_user_login(message: Message, state: FSMContext) -> None:
+    """
+    Validate the selected login and advance the user to the corporate ID step.
+
+
+    :param callback:
+    :param state:
+    :return: None
+    """
+    user_login = message.text
+    if user_login is None:
+        await message.answer("Логин не может быть пустым. Введите его заново")
+        await state.set_state(Text.waiting_user_login)
+    await state.update_data(waiting_user_login=user_login)
+    await message.answer("Введите ваш пароль")
+    await state.set_state(Text.waiting_user_password)
+
+
+# TODO:
+@main_router.callback_query(F.data == "lesson_menu")
+async def output_lesson_menu(callback: CallbackQuery) -> None:
+    await callback.message.edit_text(text="Предметы", reply_markup=await item_menu())
+
+
+# TODO:
+@main_router.callback_query(F.data == "main_menu")
+async def output_main_menu(callback: CallbackQuery) -> None:
+    await start_message(callback.data)
+
+
+@main_router.message(Text.waiting_user_password, F.text)
+async def edit_user_password(message: Message, state: FSMContext) -> None:
+    """
+    Receive the corporate id, register the user and route to the main menu.
+
+    :return: None
+    """
+
+    telegram_id: str = str(message.from_user.id)
+
+    print("функция ожидания ввода id от пользователя")
+
+    user_password: str = message.text
+    if user_password is None:
+        await message.answer("Пароль не должен быть пустым. Введите его заново")
+        await state.set_state(Text.waiting_user_password)
+
+    state_data: dict[str, str] = await state.get_data()
+    user_login: str = state_data.get("waiting_user_login")
+
+    is_authenticated = await check_user_authentication(telegram_id)
+    if is_authenticated == False:
+        print(telegram_id, user_login, user_password)
+        await create_user(telegram_id, user_login, user_password)
+        await create_user_session(telegram_id, user_login, user_password)
+        await message.answer("Вы зарегестрированы!")
+        await start_message(message)
+    else:
+        await create_user_session(telegram_id, user_login, user_password)
+        await message.answer("Вы вошли в аккаунт!")
+        await start_message(message)
+
+    await state.clear()
+
+
+# Education + Auth service запросы
+@main_router.callback_query(F.data == "get_user_profile")
+async def get_user_profile(callback: CallbackQuery) -> None:
+    """
+    Output user's profile(id and group)
+
+    :return: None
+    :note: Calls check_user_profile(), which returns Student.id and Student group name.
+    """
+    telegram_id = callback.from_user.id
+    profile: tuple[str, str] = await check_user_profile(telegram_id)
+    if profile is None:
+        await callback.message.answer(text="Профиль не найден!")
+        return
+    else:
+        telegram_id, login = profile
+        await callback.message.edit_text(
+            text=f"Ваш id :{telegram_id}\nПароль : {login}",
+            reply_markup=await profile_menu(),
+        )
+
+
+# Education
+@main_router.callback_query(F.data.startswith("subject_"))
+async def get_subject_tasks(callback: CallbackQuery, state: FSMContext) -> None:
+    await callback.answer()
+    subject_id: int = int(callback.data.split("_")[-1])
+    user_telegram_id: int = callback.from_user.id
+
+    tasks_id, work_titles = zip(
+        *await get_task_names_by_subject_id(subject_id, user_telegram_id)
+    )
+
+    await state.update_data(waiting_subject_id=subject_id)
+
+    await callback.message.edit_text(
+        text="Список работ", reply_markup=await tasks_menu(tasks_id, work_titles)
+    )
+
+
+# Education
+@main_router.callback_query(F.data.startswith("task_"))
+async def get_tasks_data(callback: CallbackQuery, state: FSMContext) -> None:
+    await callback.answer()
+    state_data: dict[str, int] = await state.get_data()
+    subject_id: int = state_data.get("waiting_subject_id")
+    task_id: int = int(callback.data.split("_")[-1])
+    user_telegram_id: int = callback.from_user.id
+    task_description, task_starts_at, task_ends_at = zip(
+        await get_task_data_by_task_id(task_id, subject_id, user_telegram_id)
+    )
+
+    await callback.message.edit_text(
+        text=f"Описание: {task_description}\n"
+        f"Начало: {task_starts_at}\n"
+        f"Конец: {task_ends_at}",
+        reply_markup=await download_menu(subject_id),
+    )
+
+    await state.update_data(waiting_task_id=task_id)
+    await state.update_data(waiting_user_id=user_telegram_id)
+
+
+# Auth(удаление сессии)
+@main_router.callback_query(F.data == "sign_out")
+async def sign_out_handler(callback: CallbackQuery) -> None:
+    await callback.answer()
+    telegram_id: str = str(callback.from_user.id)
+    await delete_user_session(telegram_id)
+
+    await callback.message.edit_text(
+        text="Вы вышли из аккаунта.\nДля входа используйте /start"
+    )
+
+
+@main_router.callback_query(F.data == "get_file")
+async def cmd_upload(callback: CallbackQuery, state: FSMContext) -> None:
+    """
+    Prompt the user to send a file and enter the file-upload FSM state.
+
+    :return: None
+    """
+
+    await callback.message.delete()
+    await callback.message.answer(text="Отправьте файл")
+    await state.set_state(Upload.waiting_file)
+
+
+@main_router.message(Upload.waiting_file, F.document)
+async def upload_file_from_user(message: Message, state: FSMContext) -> None:
+    """
+    Receive a file from the user and persist it via ``add_work``
+
+
+    :return: None
+    :note: Calls add_work(), that converts document into binary form and insert it into the database.
+
+    """
+    file = await message.bot.get_file(message.document.file_id)
+    file_path = (
+        Path(__file__).resolve().parent.parent / "fromtg" / message.document.file_name
+    )
+    await message.bot.download_file(file.file_path, destination=file_path)
+    await asyncio.sleep(3)
+
+    task_data: dict[str, int] = await state.get_data()
+    task_id: int = task_data.get("waiting_task_id")
+    user_telegram_id: int = task_data.get("waiting_user_id")
+    await insert_work(
+        user_telegram_id=user_telegram_id, task_id=task_id, file_path=file_path
+    )
+
+    await message.answer("Файл загружен")
+    await start_message(message)

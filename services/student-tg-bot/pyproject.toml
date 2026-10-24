@@ -1,0 +1,28 @@
+[project]
+name = "student-tg-bot-service"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "aiogram[proxy]>=3.31.0",
+    "httpx>=0.28.1",
+    "python-dotenv>=1.2.3",
+]
+
+[tool.pyrefly]
+project-includes = ["."]
+
+project-excludes = [
+  "**/.venv/**",
+  "**/venv/**",
+  "**/__pycache__/**",
+  "**/node_modules/**",
+  "**/migrations/**",
+]
+
+search-path = ["."]
+
+python-version = "3.12"
+
+python-platform = "linux"
+
+min-severity = "warn"
