@@ -28,6 +28,7 @@ class User(Base):
 
     is_active: Mapped[bool] = mapped_column(
         default=True,
+        server_default=true(),
     )
 
     created_at: Mapped[create_at]
