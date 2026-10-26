@@ -12,4 +12,4 @@ services:
     depends_on:
       - frontend
       - education-api
-      # - auth-api
+      - auth-api
