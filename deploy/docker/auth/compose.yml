@@ -20,6 +20,8 @@ services:
     build:
       context: ../../../services/auth
       dockerfile: ../../deploy/docker/auth/Dockerfile
+      additional_contexts:
+        deploy_auth: ../../../deploy/docker/auth  
     restart: unless-stopped
     env_file:
       - ../../../services/auth/.env
@@ -31,7 +33,7 @@ services:
       auth-db:
         condition: service_healthy
     ports:
-      - "8001:8000"
+      - "8001:8001"
 
 volumes:           
   auth_pgdata:

@@ -15,5 +15,10 @@ RUN apt-get update \
 COPY . .
 RUN uv pip install --system -e .
 
+COPY --from=deploy_auth entrypoint.sh /entrypoint.sh
+RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
+
 EXPOSE 8000
-CMD ["uvicorn", "main:app_auth", "--host", "0.0.0.0", "--port", "8000"]
+
+ENTRYPOINT ["/entrypoint.sh"]
+CMD ["uvicorn", "main:app_auth", "--host", "0.0.0.0", "--port", "8001"]
