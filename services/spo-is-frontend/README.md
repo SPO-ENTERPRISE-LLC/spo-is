@@ -1,6 +1,6 @@
 # SPO-IS Frontend
 
-SPA-панель администрирования SPO-IS. Vue 3 + Vite + Tailwind CSS 4 + TypeScript.
+SPA-панель администрирования SPO-IS. Vue 3 + Vite + Tailwind CSS 4 + TypeScript + chadcn-vue.
 
 ## Стек
 
@@ -12,6 +12,7 @@ SPA-панель администрирования SPO-IS. Vue 3 + Vite + Tailw
 - **Axios** — HTTP-клиент
 - **lucide-vue-next** — иконки
 - **jszip** — экспорт сдач в ZIP
+- **chadcn-vue** — компоненты
 
 ## Как открыть 
 
