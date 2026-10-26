@@ -9,7 +9,5 @@ services:
       args:
         VITE_API_BASE_URL: /api/v1
     restart: unless-stopped
-    ports:
-      - "3004:80"
     expose:
-      - "80"
+      - "80" 

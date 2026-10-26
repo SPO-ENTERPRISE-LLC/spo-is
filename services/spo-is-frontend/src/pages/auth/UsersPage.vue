@@ -2,9 +2,8 @@
 import { onMounted, ref } from 'vue'
 import { Plus, UserX, Users } from 'lucide-vue-next'
 import { authApi } from '@/api/auth'
-import { educationApi } from '@/api/education'
 import { ApiError } from '@/api/client'
-import type { UserResponse, Student } from '@/api/types'
+import type { UserResponse } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -14,7 +13,6 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import AppAlert from '@/components/AppAlert.vue'
 
 const users = ref<UserResponse[]>([])
-const students = ref<Student[]>([])
 const showForm = ref(false)
 const login = ref('')
 const password = ref('')
@@ -24,11 +22,6 @@ const actionError = ref('')
 const loadError = ref<{ message: string; kind: ApiError['kind']; retryable: boolean } | null>(null)
 const loading = ref(false)
 
-function studentNameByCorporateId(value: string | null) {
-  if (!value) return ''
-  const s = students.value.find(x => x.corporate_id.toLowerCase() === value.toLowerCase())
-  return s ? `${s.surname} ${s.name} ${s.last_name ?? ''}`.trim() : ''
-}
 function formatDate(v: string) { return new Date(v).toLocaleString('ru-RU') }
 
 function setError(e: unknown, target: 'load' | 'form' | 'action') {
@@ -50,7 +43,7 @@ async function load() {
   loading.value = true
   loadError.value = null
   try {
-    ;[users.value, students.value] = await Promise.all([authApi.listUsers(), educationApi.listStudents()])
+    users.value = await authApi.listUsers()
   } catch (e) {
     setError(e, 'load')
   } finally {
@@ -91,7 +84,7 @@ onMounted(load)
       <div>
         <p class="text-sm font-medium text-sky-800">Авторизация</p>
         <h1 class="mt-2 text-3xl font-bold text-slate-900">Пользователи</h1>
-        <p class="mt-2 text-sm text-slate-500">Учётные записи студентов.</p>
+        <p class="mt-2 text-sm text-slate-500">Учётные записи.</p>
       </div>
       <Button @click="showForm = true"><Plus class="mr-2 h-4 w-4" /> Создать пользователя</Button>
     </div>
@@ -117,10 +110,10 @@ onMounted(load)
             <div class="flex min-w-0 items-start gap-3">
               <div class="rounded-xl bg-sky-50 p-3 text-sky-900"><Users class="h-5 w-5" /></div>
               <div class="min-w-0">
-                <p class="font-semibold text-slate-900">{{ studentNameByCorporateId(u.corporate_id) || u.login }}</p>
+                <p class="font-semibold text-slate-900">{{ u.login }}</p>
                 <p class="mt-1 text-xs text-slate-500">
-                  Логин: {{ u.login }}
-                  <span v-if="u.corporate_id"> · Corporate ID: {{ u.corporate_id }}</span>
+                  <span v-if="u.corporate_id">Corporate ID: {{ u.corporate_id }}</span>
+                  <span v-else>Без Corporate ID</span>
                 </p>
                 <p class="mt-1 text-xs text-slate-400">Создан: {{ formatDate(u.created_at) }}</p>
               </div>
@@ -136,7 +129,7 @@ onMounted(load)
           </article>
           <p v-if="loading" class="p-8 text-center text-sm text-slate-500">Загрузка...</p>
           <p v-else-if="!loadError && users.length === 0" class="p-8 text-center text-sm text-slate-500">
-            Пользователей нет. Создайте первого или добавьте студента — учётка появится автоматически.
+            Пользователей нет. Создайте первого.
           </p>
         </div>
       </CardContent>

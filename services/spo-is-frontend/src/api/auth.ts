@@ -14,14 +14,7 @@ export const authApi = {
     registry.removeUser(id)
   },
   async listUsers(): Promise<UserResponse[]> {
-    const ids = registry.getUsers()
-    const results = await Promise.allSettled(ids.map(id => http.get<UserResponse>(`/users/${id}`).then(r => r.data)))
-    const users: UserResponse[] = []
-    results.forEach((res, i) => {
-      if (res.status === 'fulfilled') users.push(res.value)
-      else registry.removeUser(ids[i])
-    })
-    return users
+    return http.get<UserResponse[]>('/users').then(r => r.data)
   },
 
   listProviders: () => http.get<SessionProviderResponse[]>('/auth/providers').then(r => r.data),
