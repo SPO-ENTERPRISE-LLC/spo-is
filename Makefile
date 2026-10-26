@@ -1,6 +1,6 @@
-COMPOSE = docker compose -f deploy/docker/docker-compose.yml --env-file services/education/.env
+COMPOSE = docker compose -f deploy/docker/docker-compose.yml
 
-.PHONY: up down logs restart reset test
+.PHONY: up down logs restart reset test-edu test-auth
 
 up:       
 	$(COMPOSE) up --build -d
@@ -12,10 +12,16 @@ reset:
 	$(COMPOSE) down -v
 
 logs:
-	$(COMPOSE) logs -f api
+	$(COMPOSE) logs -f
+
+logs-auth:
+	$(COMPOSE) logs -f auth-api
+
+logs-edu:
+	$(COMPOSE) logs -f education-api
 
 restart:
-	$(COMPOSE) restart api
+	$(COMPOSE) restart auth-api education-api
 
-test:      
-	$(COMPOSE) exec education-api bash services/education/scripts/api_test.sh
+test-edu:      
+	$(COMPOSE) --env-file services/education/.env exec education-api bash scripts/api_test.sh

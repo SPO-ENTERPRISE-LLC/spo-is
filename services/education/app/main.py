@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
-from services.education.app.api.v1.router import api_router
-from services.education.app.core.config import settings
+from app.api.v1.router import api_router
+from app.core.config import settings
 
 app = FastAPI(title=settings.PROJECT_NAME)
 

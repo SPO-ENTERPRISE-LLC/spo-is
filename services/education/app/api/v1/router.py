@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
-from services.education.app.api.v1 import tasks
-from services.education.app.api.v1 import files, students, subjects
+from app.api.v1 import tasks
+from app.api.v1 import files, students, subjects
 
 api_router = APIRouter()
 api_router.include_router(students.router, prefix="/students")
