@@ -156,14 +156,13 @@ async def get_user_profile(callback: CallbackQuery) -> None:
     :note: Calls check_user_profile(), which returns Student.id and Student group name.
     """
     telegram_id = callback.from_user.id
-    profile: tuple[str, str] = await check_user_profile(telegram_id)
-    if profile is None:
+    user_login: str | None = await check_user_profile(telegram_id)
+    if user_login is None:
         await callback.message.answer(text="Профиль не найден!")
         return
     else:
-        telegram_id, login = profile
         await callback.message.edit_text(
-            text=f"Ваш id :{telegram_id}\nПароль : {login}",
+            text=f"Ваш логин : {user_login}",
             reply_markup=await profile_menu(),
         )
 
