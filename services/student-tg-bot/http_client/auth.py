@@ -61,7 +61,6 @@ async def delete_user_session(telegram_id: str) -> None:
     print(f"удаление сессии {resp.status_code}, resp.text: {resp.text}")
 
 
-# TODO:
 async def create_user_session(telegram_id: str, login: str, password: str) -> None:
     client = get_client()
     resp = await client.post(
@@ -73,7 +72,6 @@ async def create_user_session(telegram_id: str, login: str, password: str) -> No
             "login": login,
         },
     )
-    # Почему-то ошибка 401
     print(f"создание сессии {resp.status_code}, resp.text: {resp.text}")
 
 
