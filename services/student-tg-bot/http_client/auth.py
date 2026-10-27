@@ -26,7 +26,7 @@ async def check_user_authentication(
     return is_authorized.is_success
 
 
-async def check_user_profile(telegram_id: str) -> tuple[str, str] | None:
+async def check_user_profile(telegram_id: str) -> str | None:
     client = get_client()
     session_data = await client.get(
         f"{AUTH_URL}/auth/sessions/current",
@@ -46,9 +46,8 @@ async def check_user_profile(telegram_id: str) -> tuple[str, str] | None:
     user_data = user_data.json()
     print(user_data)
     user_login = user_data.get("login")
-    corporate_id = user_data.get("corporate_id")
 
-    return corporate_id, user_login
+    return user_login
 
 
 # TODO:
