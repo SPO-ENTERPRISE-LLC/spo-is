@@ -104,10 +104,11 @@ async def output_lesson_menu(callback: CallbackQuery) -> None:
     await callback.message.edit_text(text="Предметы", reply_markup=await item_menu())
 
 
-# TODO:
 @main_router.callback_query(F.data == "main_menu")
 async def output_main_menu(callback: CallbackQuery) -> None:
-    await start_message(callback.data)
+    await callback.message.edit_text(
+        text="Бот по загрузке лаб", reply_markup=await main_menu()
+    )
 
 
 @main_router.message(Text.waiting_user_password, F.text)
