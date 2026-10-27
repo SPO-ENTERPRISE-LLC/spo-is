@@ -50,7 +50,6 @@ async def check_user_profile(telegram_id: str) -> str | None:
     return user_login
 
 
-# TODO:
 async def delete_user_session(telegram_id: str) -> None:
     client = get_client()
     session_data = await client.get(
@@ -58,7 +57,8 @@ async def delete_user_session(telegram_id: str) -> None:
         params={"provider": "telegram", "external_id": telegram_id},
     )
     session_id = session_data.json().get("session_id")
-    await client.delete(f"{AUTH_URL}/sessions/{session_id}")
+    resp = await client.delete(f"{AUTH_URL}/auth/sessions/{session_id}")
+    print(f"удаление сессии {resp.status_code}, resp.text: {resp.text}")
 
 
 # TODO:
