@@ -208,7 +208,6 @@ async def get_tasks_data(callback: CallbackQuery, state: FSMContext) -> None:
     await state.update_data(waiting_user_id=user_telegram_id)
 
 
-# Auth(удаление сессии)
 @main_router.callback_query(F.data == "sign_out")
 async def sign_out_handler(callback: CallbackQuery) -> None:
     await callback.answer()
