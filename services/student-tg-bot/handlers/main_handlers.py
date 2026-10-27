@@ -11,8 +11,8 @@ from aiogram.types import CallbackQuery, Message
 from http_client.auth import (
     check_user_authentication,
     check_user_profile,
-    create_user,
     create_user_session,
+    delete_user_session,
 )
 from keyboards.inline_keyboard import (
     download_menu,
