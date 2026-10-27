@@ -72,7 +72,9 @@ async def authentication_user(message: Message, state: FSMContext) -> None:
         await message.answer("Вы уже авторизованы!")
         await start_message(message)
         return
-    await message.answer("Введите ваш логин")
+    await message.answer(
+        "Введите ваш логин. Он должен быть в следующем формате : для 52-го студента группы 09с34 это p09s3452"
+    )
     print(f"Статус авторизации для {telegram_id} : {is_authorized}")  # Полезный лог
     await state.set_state(Text.waiting_user_login)
 
