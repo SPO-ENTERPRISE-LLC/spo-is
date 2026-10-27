@@ -133,8 +133,10 @@ async def edit_user_password(message: Message, state: FSMContext) -> None:
 
     is_authenticated = await check_user_authentication(telegram_id)
     if is_authenticated == False:
+        # NOTE: возможно пригодится сохранять сессию в State()
         print(telegram_id, user_login, user_password)
-        await create_user(telegram_id, user_login, user_password)
+        # NOTE: пользователь должен создаваться один раз(для тестирования)
+        # await create_user(telegram_id, user_login, user_password)  # NOTE: потом убрать
         await create_user_session(telegram_id, user_login, user_password)
         await message.answer("Вы зарегестрированы!")
         await start_message(message)
