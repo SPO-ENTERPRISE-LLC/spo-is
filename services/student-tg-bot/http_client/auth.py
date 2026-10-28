@@ -47,6 +47,9 @@ async def check_user_profile(telegram_id: str) -> str | None:
     print(user_data)
     user_login = user_data.get("login")
 
+    if user_login is None:
+        return None
+
     return user_login
 
 
