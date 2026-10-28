@@ -11,7 +11,17 @@ async def main_menu() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [InlineKeyboardButton(text="Профиль", callback_data="get_user_profile")],
-            [InlineKeyboardButton(text="Предмет", callback_data="lesson_menu")],
+            [
+                InlineKeyboardButton(
+                    text="Отправить файл", callback_data="send_file_lesson_menu"
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text="Загрузить файл задания от преподавателя",
+                    callback_data="get_file_lesson_menu",
+                )
+            ],
             [InlineKeyboardButton(text="Выйти из аккаунта", callback_data="sign_out")],
         ]
     )
