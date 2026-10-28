@@ -1,6 +1,7 @@
 import asyncio
+import re
 from pathlib import Path
-from typing import final
+from typing import Any, final
 
 from aiogram import F, Router
 from aiogram.filters import CommandStart
@@ -14,6 +15,7 @@ from http_client.auth import (
     create_user_session,
     delete_user_session,
 )
+from http_client.education import get_groups, get_student_name
 from keyboards.inline_keyboard import (
     download_menu,
     item_menu,
