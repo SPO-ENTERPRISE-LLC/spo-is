@@ -27,6 +27,8 @@ dp.include_router(main_router)
 async def main():
     try:
         await init_telegram_provider()
+        # await init_groups()
+        # await init_subjects()
     except Exception as e:
         print(f"Warning: failed to init telegram provider: {e}")
     await dp.start_polling(bot)
