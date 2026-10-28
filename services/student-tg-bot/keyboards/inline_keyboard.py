@@ -28,7 +28,7 @@ async def main_menu() -> InlineKeyboardMarkup:
 
 
 async def item_menu() -> InlineKeyboardMarkup:
-    subjects = await get_subjects()
+    subjects: list[tuple[str, str]] = await get_subjects()
     ikb = InlineKeyboardBuilder()
     for subject in subjects:
         ikb.add(
