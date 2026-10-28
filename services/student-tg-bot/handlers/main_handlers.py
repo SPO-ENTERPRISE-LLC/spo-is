@@ -95,9 +95,18 @@ async def edit_user_login(message: Message, state: FSMContext) -> None:
     if user_login is None:
         await message.answer("Логин не может быть пустым. Введите его заново")
         await state.set_state(Text.waiting_user_login)
-    await state.update_data(waiting_user_login=user_login)
-    await message.answer("Введите ваш пароль")
-    await state.set_state(Text.waiting_user_password)
+    reg: str = r"p\d\ds\d\d\d\d"
+    groups: list[dict[str, Any]] = await get_groups()
+    user_group: str = user_login[1:-2].replace("s", "c")
+    if not re.match(reg, user_login) or all(
+        user_group not in group["name"] for group in groups
+    ):
+        await message.answer("Логин неверный. Введите его заново")
+        await state.set_state(Text.waiting_user_login)
+    else:
+        await state.update_data(waiting_user_login=user_login)
+        await message.answer("Введите ваш пароль")
+        await state.set_state(Text.waiting_user_password)
 
 
 # TODO:
