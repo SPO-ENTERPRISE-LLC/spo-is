@@ -1,5 +1,10 @@
-from aiogram.utils.keyboard import (InlineKeyboardBuilder,
-                                    InlineKeyboardButton, InlineKeyboardMarkup)
+from aiogram.utils.keyboard import (
+    InlineKeyboardBuilder,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+)
+
+from http_client.education import get_subjects
 
 
 async def main_menu() -> InlineKeyboardMarkup:
@@ -60,7 +65,7 @@ async def tasks_menu(
 
 async def download_menu(subject_id: int) -> InlineKeyboardMarkup:
     ikb = InlineKeyboardBuilder()
-    ikb.add(InlineKeyboardButton(text="Загрузить работу", callback_data=f"get_file"))
+    ikb.add(InlineKeyboardButton(text="Загрузить работу", callback_data="get_file"))
     ikb.add(InlineKeyboardButton(text="Отмена", callback_data=f"subject_{subject_id}"))
     ikb.adjust(1)
 
