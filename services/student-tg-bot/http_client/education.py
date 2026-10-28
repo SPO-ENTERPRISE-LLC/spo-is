@@ -1,0 +1,130 @@
+from typing import Any
+
+from http_client.client import get_client
+
+EDUCATION_URL = "http://127.0.0.1:8000/api/v1"
+
+
+# NOTE: выполняется один раз в main.py
+async def init_student(corporate_id: str, user_login: str) -> int:
+    client = get_client()
+    group_id: int = await get_group_id_by_group_name(user_login)
+    resp = await client.post(
+        f"{EDUCATION_URL}/students/",
+        json={
+            "group_id": group_id,
+            "corporate_id": corporate_id,
+            "name": "test",
+            "surname": "test",
+            "last_name": "test",
+        },
+    )
+    print("Init student:", resp.status_code, resp.text)
+    return resp.json().get("id")
+
+
+# Not implemented
+async def get_student(
+    student_id: int,
+) -> dict[str, Any]:  # NOTE: подумать над архитектурой того, как получать student_id
+    client = get_client()
+    resp = await client.get(f"{EDUCATION_URL}/api/v1/students/{student_id}")
+    return resp.json()
+
+
+# Not implemented
+async def get_student_name(
+    corporate_id: int,
+) -> tuple[str, str, str]:  # NOTE: пока не работает
+    client = get_client()
+    resp = await client.get(
+        f"{EDUCATION_URL}/students/{corporate_id}",
+    )
+
+    print(
+        "get student name:",
+        resp.status_code,
+        resp.text,
+        f"{EDUCATION_URL}/students/{corporate_id}",
+    )
+    return (
+        resp.json().get("name"),
+        resp.json().get("surname"),
+        resp.json().get("last_name"),
+    )
+
+
+async def check_student(corporate_id: str):
+    client = get_client()
+    resp = await client.get(f"{EDUCATION_URL}/students/{corporate_id}")
+    return resp.is_success
+
+
+# NOTE: выполняется один раз в main.py
+async def init_groups():
+    client = get_client()
+    groups: list[str] = ["09c33", "09c34", "09c35"]
+    for group in groups:
+        resp = await client.post(
+            f"{EDUCATION_URL}/students/groups/", json={"name": group}
+        )
+        print(f"init group {group}:", resp.status_code, resp.text)
+
+
+async def get_groups() -> list[dict[str, Any]]:
+    client = get_client()
+    resp = await client.get(f"{EDUCATION_URL}/students/groups/")
+    print("Status:", resp.status_code)
+    print("Response:", resp.text)
+    return resp.json()
+
+
+async def get_group_id_by_group_name(user_login: str) -> int:
+    user_group: str = user_login[1:-2].replace("s", "c")
+    client = get_client()
+    groups = await client.get(f"{EDUCATION_URL}/students/groups/")
+    resp: int | None = next(
+        (g["id"] for g in groups.json() if g["name"] == user_group), None
+    )
+    if resp is None:
+        raise ValueError("Group not found")
+    return resp
+
+
+# NOTE: выполняется один раз в main.py
+async def init_subjects():
+    client = get_client()
+    subjects: list[str] = [
+        "ВНЕДРЕНИЕ ИС",
+        "УПР. И АВТ. БД",
+        "СТАНД. СЕРТ. И ТЕХ. ДОКУМЕНТ",
+    ]
+    for subject in subjects:
+        resp = await client.post(f"{EDUCATION_URL}/subjects/", json={"name": subject})
+        print(f"init subject {subject}:", resp.status_code, resp.text)
+
+
+async def get_subjects() -> list[tuple[str, str]]:
+    subjects: list[tuple[str, str]] = []
+    client = get_client()
+    resp = await client.get(f"{EDUCATION_URL}/subjects/")
+    for subject in resp.json():
+        subjects.append((subject["id"], subject["name"]))
+    return subjects
+
+
+# NOTE: выполняется один раз в main.py
+async def init_tasks():  # TODO: на этом остановился
+    client = get_client()
+    tasks: list[str] = ["task1", "task2", "task3"]
+    for task in tasks:
+        resp = await client.post(f"{EDUCATION_URL}/tasks/", json=task)
+        print(f"init task {task}:", resp.status_code, resp.text)
+
+
+async def get_tasks_by_subject_id(subject_id: int, user_telegram_id: int):
+    client = get_client()
+    resp = await client.get(
+        f"{EDUCATION_URL}/tasks/{subject_id}?user_telegram_id={user_telegram_id}"
+    )
+    return resp.json()
