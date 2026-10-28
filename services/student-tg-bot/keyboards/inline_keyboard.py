@@ -32,9 +32,7 @@ async def item_menu() -> InlineKeyboardMarkup:
     ikb = InlineKeyboardBuilder()
     for subject in subjects:
         ikb.add(
-            InlineKeyboardButton(
-                text=subject.name, callback_data=f"subject_{subject.id}"
-            )
+            InlineKeyboardButton(text=subject[1], callback_data=f"subject_{subject[0]}")
         )
 
     ikb.add(InlineKeyboardButton(text="Назад", callback_data="main_menu"))
