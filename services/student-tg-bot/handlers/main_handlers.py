@@ -91,7 +91,7 @@ async def edit_user_login(message: Message, state: FSMContext) -> None:
     :param state:
     :return: None
     """
-    user_login = message.text
+    user_login: str | None = message.text
     if user_login is None:
         await message.answer("Логин не может быть пустым. Введите его заново")
         await state.set_state(Text.waiting_user_login)
