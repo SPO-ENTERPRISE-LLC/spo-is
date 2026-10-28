@@ -110,8 +110,14 @@ async def edit_user_login(message: Message, state: FSMContext) -> None:
 
 
 # TODO:
-@main_router.callback_query(F.data == "lesson_menu")
-async def output_lesson_menu(callback: CallbackQuery) -> None:
+@main_router.callback_query(F.data == "send_file_lesson_menu")
+async def send_file_menu(callback: CallbackQuery) -> None:
+    await callback.message.edit_text(text="Предметы", reply_markup=await item_menu())
+
+
+# TODO:
+@main_router.callback_query(F.data == "get_file_lesson_menu")
+async def get_file_menu(callback: CallbackQuery) -> None:
     await callback.message.edit_text(text="Предметы", reply_markup=await item_menu())
 
 
