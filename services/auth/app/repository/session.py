@@ -14,6 +14,15 @@ class UserSessionRepository:
     async def get_by_id(self, session_id: UUID) -> UserSession | None:
         return await self.db_session.get(UserSession, session_id)
 
+    async def get_all(self) -> list[UserSession]:
+        return list(
+            (
+                await self.db_session.scalars(
+                    select(UserSession).order_by(UserSession.id)
+                )
+            ).all()
+        )
+
     async def get_active_by_provider_and_external_id(
         self,
         provider_id: int,

@@ -125,6 +125,11 @@ async def get_auth_session(
         corporate_id=user.corporate_id,
     )
 
+@router.get("", response_model=list[UserSessionResponse])
+async def get_list_auth_sessions(
+    db_session: DbSessionDep,
+) -> list[UserSession]:
+    return await UserSessionRepository(db_session).get_all()
 
 @router.delete(
     "/{session_id}",
