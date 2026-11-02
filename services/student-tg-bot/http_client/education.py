@@ -158,5 +158,14 @@ async def init_works():
             )
             print(f"init work {subject_id}:", resp.status_code, resp.text)
 
+
 async def get_works():
     pass
+
+
+# TODO: проверить
+async def upload_file(file) -> int:
+    client = get_client()
+    resp = await client.post(f"{EDUCATION_URL}/files/", files={"file": file})
+    print("Upload file:", resp.status_code, resp.text)
+    return resp.json()["id"]
