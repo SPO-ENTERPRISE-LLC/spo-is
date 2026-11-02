@@ -257,18 +257,11 @@ async def upload_file_from_user(message: Message, state: FSMContext) -> None:
 
     """
     file = await message.bot.get_file(message.document.file_id)
-    file_path = (
-        Path(__file__).resolve().parent.parent / "fromtg" / message.document.file_name
-    )
-    await message.bot.download_file(file.file_path, destination=file_path)
-    await asyncio.sleep(3)
+    # await message.bot.download_file(file.file_path, destination=file_path)
 
-    task_data: dict[str, int] = await state.get_data()
-    task_id: int = task_data.get("waiting_task_id")
-    user_telegram_id: int = task_data.get("waiting_user_id")
-    await insert_work(
-        user_telegram_id=user_telegram_id, task_id=task_id, file_path=file_path
-    )
+    file_id: int = await upload_file(file)
+    # TODO: пересмотреть при тестировании
+    await asyncio.sleep(3)
 
     await message.answer("Файл загружен")
     await start_message(message)
