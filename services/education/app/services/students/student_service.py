@@ -43,6 +43,13 @@ async def get_student(db: AsyncSession, student_id: int) -> Student | None:
     return await repo.get(student_id)
 
 
+async def get_student_by_corporate_id(
+    db: AsyncSession, corporate_id: int
+) -> Student | None:
+    repo = StudentRepository(db)
+    return await repo.get_by_corporate_id(corporate_id)
+
+
 async def get_students_by_group(db: AsyncSession, group_id: int) -> list[Student]:
     repo = StudentRepository(db)
     return await repo.list_by_group(group_id)
