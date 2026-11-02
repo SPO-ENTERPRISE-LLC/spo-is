@@ -44,7 +44,7 @@ async def get_student(db: AsyncSession, student_id: int) -> Student | None:
 
 
 async def get_student_by_corporate_id(
-    db: AsyncSession, corporate_id: int
+    db: AsyncSession, corporate_id: str
 ) -> Student | None:
     repo = StudentRepository(db)
     return await repo.get_by_corporate_id(corporate_id)
