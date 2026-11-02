@@ -47,13 +47,12 @@ async def profile_menu() -> InlineKeyboardMarkup:
     return ikb.as_markup()
 
 
-async def tasks_menu(
-    task_ids: list[int], work_titles: list[str]
-) -> InlineKeyboardMarkup:
-    tasks: list[list[int, str]] = list(zip(task_ids, work_titles))
+async def tasks_menu(tasks: list[dict[str, Any]]) -> InlineKeyboardMarkup:
     ikb = InlineKeyboardBuilder()
     for task in tasks:
-        ikb.add(InlineKeyboardButton(text=task[1], callback_data=f"task_{task[0]}"))
+        ikb.add(
+            InlineKeyboardButton(text=task["name"], callback_data=f"task_{task['id']}")
+        )
 
     ikb.add(InlineKeyboardButton(text="Назад", callback_data="main_menu"))
     ikb.adjust(1)
