@@ -195,7 +195,7 @@ async def get_subject_tasks(callback: CallbackQuery, state: FSMContext) -> None:
     await state.update_data(waiting_subject_id=subject_id)
 
     await callback.message.edit_text(
-        text="Список работ", reply_markup=await tasks_menu(tasks_id, work_titles)
+        text="Список работ", reply_markup=await tasks_menu(tasks)
     )
 
 
