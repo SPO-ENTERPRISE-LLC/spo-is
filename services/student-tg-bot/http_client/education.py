@@ -146,3 +146,18 @@ async def init_works():
         f"{EDUCATION_URL}/tasks/{subject_id}?user_telegram_id={user_telegram_id}"
     )
     return resp.json()
+    titles: list[str] = ["work1", "work2", "work3"]
+    subjects: list[tuple[str, str]] = await get_subjects()
+    subject_ids: list[str] = [subject[0] for subject in subjects]
+    for subject_id in subject_ids:
+        for title in titles:
+            resp = await client.post(
+                f"{EDUCATION_URL}/subjects/works/",
+                json={
+                    "subject_id": subject_id,
+                    "title": title,
+                    "description": "test",
+                    "file_id": None,  # TODO: доделать
+                },
+            )
+            print(f"init work {subject_id}:", resp.status_code, resp.text)
