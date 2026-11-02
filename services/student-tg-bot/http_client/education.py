@@ -157,3 +157,6 @@ async def init_works():
                 },
             )
             print(f"init work {subject_id}:", resp.status_code, resp.text)
+
+async def get_works():
+    pass
