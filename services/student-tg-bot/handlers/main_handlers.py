@@ -188,8 +188,8 @@ async def get_subject_tasks(callback: CallbackQuery, state: FSMContext) -> None:
     subject_id: int = int(callback.data.split("_")[-1])
     user_telegram_id: int = callback.from_user.id
 
-    tasks_id, work_titles = zip(
-        *await get_task_names_by_subject_id(subject_id, user_telegram_id)
+    tasks: list[dict[str, Any]] = await get_tasks_by_subject_id(
+        subject_id, user_telegram_id
     )
 
     await state.update_data(waiting_subject_id=subject_id)
