@@ -9,20 +9,11 @@ from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import CallbackQuery, Message
 
-from http_client.auth import (
-    check_user_authentication,
-    check_user_profile,
-    create_user_session,
-    delete_user_session,
-)
-from http_client.education import get_groups, get_student_name
-from keyboards.inline_keyboard import (
-    download_menu,
-    item_menu,
-    main_menu,
-    profile_menu,
-    tasks_menu,
-)
+from http_client.auth import (check_user_authentication, check_user_profile,
+                              create_user_session, delete_user_session)
+from http_client.education import get_groups, get_student_name, upload_file
+from keyboards.inline_keyboard import (download_menu, item_menu, main_menu,
+                                       profile_menu, tasks_menu)
 
 EDUCATION_URL = "http://127.0.0.1:8000"
 
