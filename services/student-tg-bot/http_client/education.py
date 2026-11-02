@@ -128,7 +128,19 @@ async def init_tasks():
         print(f"init task {task}:", resp.status_code, resp.text)
 
 
-async def get_tasks_by_subject_id(subject_id: int, user_telegram_id: int):
+#
+# async def get_tasks_by_subject_id(
+#     subject_id: int, user_telegram_id: int
+# ) -> list[dict[str, Any]]:
+#     client = get_client()
+#     resp = await client.get(
+#         f"{EDUCATION_URL}/tasks/{subject_id}?user_telegram_id={user_telegram_id}"
+#     )
+#     return resp.json()
+#
+
+
+async def init_works():
     client = get_client()
     resp = await client.get(
         f"{EDUCATION_URL}/tasks/{subject_id}?user_telegram_id={user_telegram_id}"
