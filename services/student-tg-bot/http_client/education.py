@@ -118,8 +118,9 @@ async def get_subjects() -> list[tuple[str, str]]:
     return subjects
 
 
-# NOTE: выполняется один раз в main.py
-async def init_tasks():  # TODO: на этом остановился
+# NOTE: выполняется один раз в main.py.
+# NOTE: сперва нужно инициализировать работы
+async def init_tasks():
     client = get_client()
     tasks: list[str] = ["task1", "task2", "task3"]
     for task in tasks:
