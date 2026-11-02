@@ -4,6 +4,11 @@ from http_client.client import get_client
 
 EDUCATION_URL = "http://127.0.0.1:8000/api/v1"
 
+"""
+Общее TODO
+- Протестировать инициализацию работ, тасков, 
+"""
+
 
 # NOTE: выполняется один раз в main.py
 async def init_student(corporate_id: str, user_login: str) -> int:
