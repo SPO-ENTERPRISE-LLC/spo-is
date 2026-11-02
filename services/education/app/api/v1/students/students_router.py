@@ -33,7 +33,7 @@ async def get_student(student_id: int, db: AsyncSession = Depends(get_db)):
 
 @router.get("/corporate/{corporate_id}", response_model=StudentOut)
 async def get_student_by_corporate_id(
-    corporate_id: int, db: AsyncSession = Depends(get_db)
+    corporate_id: str, db: AsyncSession = Depends(get_db)
 ):
     student = await student_service.get_student_by_corporate_id(db, corporate_id)
     if not student:
