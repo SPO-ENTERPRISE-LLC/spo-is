@@ -16,6 +16,11 @@ class BaseRepository(Generic[ModelType]):
     async def get(self, id_: int) -> ModelType | None:
         return await self.session.get(self.model, id_)
 
+    async def get_by_corporate_id(
+        self, corporate_id: str
+    ) -> ModelType | None:  # TODO: на этом остановился
+        pass
+
     async def list(self, limit: int = 100, offset: int = 0) -> list[ModelType]:
         result = await self.session.execute(
             select(self.model).limit(limit).offset(offset)
