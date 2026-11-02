@@ -39,16 +39,6 @@ async def item_menu() -> InlineKeyboardMarkup:
     return ikb.as_markup()
 
 
-async def group_menu() -> InlineKeyboardMarkup:
-    groups = await get_groups()
-    ikb = InlineKeyboardBuilder()
-    for group in groups:
-        ikb.add(InlineKeyboardButton(text=group.name, callback_data=f"{group.name}"))
-
-    ikb.adjust(1)
-    return ikb.as_markup()
-
-
 async def profile_menu() -> InlineKeyboardMarkup:
     ikb = InlineKeyboardBuilder()
     ikb.add(InlineKeyboardButton(text="Изменить id", callback_data="change_id"))
