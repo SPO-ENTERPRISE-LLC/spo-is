@@ -4,7 +4,6 @@ from pydantic import BaseModel, ConfigDict
 
 
 class TaskCreate(BaseModel):
-    work_name: str
     work_id: int
     group_id: int
     starts_at: datetime | None = None
