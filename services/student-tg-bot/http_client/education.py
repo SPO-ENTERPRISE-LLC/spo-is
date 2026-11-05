@@ -145,6 +145,14 @@ async def get_work_data_by_subject_ids(
             )
         )
     return resps  # TODO: на этом остановился. доделать
+
+
+async def get_group_ids() -> list[int]:
+    client = get_client()
+    resp = await client.get(f"{EDUCATION_URL}/students/groups/")
+    return [group["id"] for group in resp.json()]
+
+
 # NOTE: выполняется один раз в main.py.
 # NOTE: сперва нужно инициализировать работы
 async def init_tasks():
