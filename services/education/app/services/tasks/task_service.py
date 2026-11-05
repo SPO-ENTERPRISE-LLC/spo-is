@@ -16,7 +16,7 @@ async def create_task(db: AsyncSession, payload: TaskCreate) -> Task:
 
 async def get_all_tasks(db: AsyncSession) -> list[Task]:
     repo = TaskRepository(db)
-    return await repo.list()
+    return await repo.list_with_work()
 
 
 async def get_task(db: AsyncSession, task_id: int) -> Task | None:

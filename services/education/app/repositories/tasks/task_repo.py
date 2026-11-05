@@ -15,6 +15,12 @@ class TaskRepository(BaseRepository[Task]):
         )
         return list(result.scalars().all())
 
+    async def list_with_work(self) -> list[Task]:
+        result = await self.session.execute(
+            select(Task).options(selectinload(Task.work))
+        )
+        return list(result.scalars().all())
+
     async def list_by_group(self, group_id: int) -> list[Task]:
         result = await self.session.execute(
             select(Task)
