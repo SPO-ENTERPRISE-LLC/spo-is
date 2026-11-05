@@ -171,6 +171,8 @@ async def init_tasks():
             }
             resp = await client.post(f"{EDUCATION_URL}/tasks/", json=task)
             print(f"init task {task}:", resp.status_code, resp.text)
+async def get_tasks():
+    pass
 
 
 #
