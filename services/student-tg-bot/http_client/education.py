@@ -188,8 +188,7 @@ async def init_tasks():
 async def init_works():
     client = get_client()
     titles: list[str] = ["work1", "work2", "work3"]
-    subjects: list[tuple[str, str]] = await get_subjects()
-    subject_ids: list[str] = [subject[0] for subject in subjects]
+    subject_ids: list[int] = await get_subject_ids()
     for subject_id in subject_ids:
         for title in titles:
             resp = await client.post(
