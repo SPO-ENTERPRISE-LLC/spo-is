@@ -124,10 +124,27 @@ async def get_subject_ids() -> list[int]:
     resp = await client.get(f"{EDUCATION_URL}/subjects/")
     return [subject["id"] for subject in resp.json()]
 
+
 async def get_task_ids() -> list[int]:
     client = get_client()
     resp = await client.get(f"{EDUCATION_URL}/tasks/")
     return [task["id"] for task in resp.json()]
+
+
+async def get_work_data_by_subject_ids(
+    subject_ids: list[int],
+) -> list[tuple[list[int], list[str]]]:
+    client = get_client()
+    resps: list[tuple[list[int], list[str]]] = []
+    for subject_id in subject_ids:
+        resp = await client.get(f"{EDUCATION_URL}/works/{subject_id}")
+        resps.append(
+            (
+                [work["id"] for work in resp.json()],
+                [work["title"] for work in resp.json()],
+            )
+        )
+    return resps  # TODO: на этом остановился. доделать
 # NOTE: выполняется один раз в main.py.
 # NOTE: сперва нужно инициализировать работы
 async def init_tasks():
