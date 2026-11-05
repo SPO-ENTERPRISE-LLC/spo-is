@@ -144,7 +144,7 @@ async def get_work_data_by_subject_ids(
                 [work["title"] for work in resp.json()],
             )
         )
-    return resps  # TODO: на этом остановился. доделать
+    return resps
 
 
 async def get_group_ids() -> list[int]:
