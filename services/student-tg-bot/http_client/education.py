@@ -119,6 +119,10 @@ async def get_subjects() -> list[tuple[str, str]]:
     return subjects
 
 
+async def get_subject_ids() -> list[int]:
+    client = get_client()
+    resp = await client.get(f"{EDUCATION_URL}/subjects/")
+    return [subject["id"] for subject in resp.json()]
 # NOTE: выполняется один раз в main.py.
 # NOTE: сперва нужно инициализировать работы
 async def init_tasks():
