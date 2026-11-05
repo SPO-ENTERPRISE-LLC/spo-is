@@ -157,20 +157,33 @@ async def get_group_ids() -> list[int]:
 # NOTE: сперва нужно инициализировать работы
 async def init_tasks():
     client = get_client()
-    work_data = await get_work_data_by_subject_ids(await get_subject_ids())
-    group_ids = await get_group_ids()
-    starts_at = datetime.now()
-    ends_at = starts_at + timedelta(days=7)
-    for group_id in group_ids:
-        for work_id, work_name in work_data:
-            task: dict[str, Any] = {
-                "work_id": work_id,
-                "group_id": group_id,
-                "starts_at": starts_at,
-                "ends_at": ends_at,
-            }
-            resp = await client.post(f"{EDUCATION_URL}/tasks/", json=task)
-            print(f"init task {task}:", resp.status_code, resp.text)
+    try:
+        subject_ids: list[int] = await get_subject_ids()
+        work_data = await get_work_data_by_subject_ids(subject_ids)
+        group_ids = await get_group_ids()
+        starts_at = datetime.now()
+        ends_at = starts_at + timedelta(days=7)
+        for group_id in group_ids:
+            for work_ids, work_names in work_data:
+                for work_id in work_ids:
+                    task: dict[str, Any] = {
+                        "work_id": work_id,
+                        "group_id": group_id,
+                        "starts_at": starts_at.isoformat(
+                            timespec="milliseconds"
+                        ).replace("+00:00", "Z"),
+                        "ends_at": ends_at.isoformat(timespec="milliseconds").replace(
+                            "+00:00", "Z"
+                        ),
+                    }
+                    resp = await client.post(f"{EDUCATION_URL}/tasks/", json=task)
+                    print(
+                        f"init task {task}:", resp.status_code, resp.text
+                    )
+    except Exception as e:
+        print(e)
+
+
 async def get_tasks():
     pass
 
