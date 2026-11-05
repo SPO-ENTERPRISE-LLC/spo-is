@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta
 from typing import Any
 
 from http_client.client import get_client
@@ -122,10 +123,20 @@ async def get_subjects() -> list[tuple[str, str]]:
 # NOTE: сперва нужно инициализировать работы
 async def init_tasks():
     client = get_client()
-    tasks: list[str] = ["task1", "task2", "task3"]
-    for task in tasks:
-        resp = await client.post(f"{EDUCATION_URL}/tasks/", json=task)
-        print(f"init task {task}:", resp.status_code, resp.text)
+    work_data = await get_work_data_by_subject_ids(await get_subject_ids())
+    group_ids = await get_group_ids()
+    starts_at = datetime.now()
+    ends_at = starts_at + timedelta(days=7)
+    for group_id in group_ids:
+        for work_id, work_name in work_data:
+            task: dict[str, Any] = {
+                "work_id": work_id,
+                "group_id": group_id,
+                "starts_at": starts_at,
+                "ends_at": ends_at,
+            }
+            resp = await client.post(f"{EDUCATION_URL}/tasks/", json=task)
+            print(f"init task {task}:", resp.status_code, resp.text)
 
 
 #
