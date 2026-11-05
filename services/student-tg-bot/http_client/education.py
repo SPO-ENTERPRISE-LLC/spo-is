@@ -137,7 +137,7 @@ async def get_work_data_by_subject_ids(
     client = get_client()
     resps: list[tuple[list[int], list[str]]] = []
     for subject_id in subject_ids:
-        resp = await client.get(f"{EDUCATION_URL}/works/{subject_id}")
+        resp = await client.get(f"{EDUCATION_URL}/subjects/works/subject/{subject_id}")
         resps.append(
             (
                 [work["id"] for work in resp.json()],
