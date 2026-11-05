@@ -1,10 +1,11 @@
 [project]
-name = "lab-flow"
+name = "spo-is"
 version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = []
 
 [tool.uv.workspace]
 members = [
-    "services/*",
+    "services/auth",
+    "services/education",
 ]

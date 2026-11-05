@@ -3,3 +3,10 @@ name: spo-is
 include:
   - path: ./education/compose.yml
   - path: ./auth/compose.yml
+  - path: ./frontend/compose.yml
+  - path: ./nginx/compose.yml
+
+networks:
+  default:
+    name: spo-is
+    driver: bridge

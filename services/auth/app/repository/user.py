@@ -13,6 +13,15 @@ class UserRepository:
     async def get_by_id(self, user_id: UUID) -> User | None:
         return await self.session.get(User, user_id)
 
+    async def get_all(self) -> list[User]:
+        return list(
+            (
+                await self.session.scalars(
+                    select(User).order_by(User.id)
+                )
+            ).all()
+        )
+
     async def get_by_login(self, login: str) -> User | None:
         return (
             await self.session.scalars(

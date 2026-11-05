@@ -17,7 +17,6 @@ services:
       timeout: 5s
       retries: 10
 
-
   education-api:
     container_name: education-api
     build:

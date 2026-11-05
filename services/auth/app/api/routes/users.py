@@ -46,6 +46,10 @@ async def create_user(payload: UserCreate, session: SessionDep) -> User:
 
     return user
 
+@router.get("", response_model=list[UserResponse])
+async def list_users(session: SessionDep) -> list[User]:
+    return await UserRepository(session).get_all()
+
 
 @router.get("/{user_id}", response_model=UserResponse)
 async def get_user(user_id: UUID, session: SessionDep) -> User:
