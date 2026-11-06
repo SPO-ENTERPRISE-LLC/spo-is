@@ -10,7 +10,7 @@ async def create_task(db: AsyncSession, payload: TaskCreate) -> Task:
     repo = TaskRepository(db)
     task = await repo.create(Task(**payload.model_dump()))
     await db.commit()
-    await db.refresh(task)
+    await db.refresh(task, attribute_names=["work"])
     return task
 
 
