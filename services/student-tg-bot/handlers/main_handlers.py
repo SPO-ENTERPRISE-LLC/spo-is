@@ -55,8 +55,8 @@ class Text(StatesGroup):
     FSM states for creating a Student entity (group + ID)
     """
 
-    waiting_user_login = State()
-    waiting_user_password = State()
+    corporate_id = State()
+    password = State()
 
 
 main_router = Router()
