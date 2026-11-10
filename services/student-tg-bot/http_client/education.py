@@ -159,6 +159,33 @@ async def get_group_ids() -> list[int]:
     return [group["id"] for group in resp.json()]
 
 
+async def get_work_data(work_id: int) -> tuple[str, str, int]:
+    client = get_client()
+    resp = await client.get(f"{EDUCATION_URL}/subjects/works/{work_id}")
+    if resp.json() is None or resp.status_code in (401, 402, 404):
+        raise ValueError("get_work_data:", resp.status_code, resp.text)
+
+    resp_dict: dict[str, Any] = resp.json()
+    title: str = resp_dict["title"]
+    description: str = resp_dict["description"]
+    file_id: int = resp_dict["file_id"]
+    return title, description, file_id
+
+
+async def get_task_data(work_id: int) -> tuple[int, str, str, str]:
+    client = get_client()
+    resp = await client.get(f"{EDUCATION_URL}/tasks/work/{work_id}")
+    if resp.json() is None or resp.status_code in (401, 402, 404):
+        raise ValueError("get_work_data:", resp.status_code, resp.text)
+    resp_dict: list[dict[str, Any]] = resp.json()
+    for task in resp_dict: # временно
+        work_id: int = task["work_id"]
+        created_at: str = task["created_at"]
+        starts_at: str = task["starts_at"]
+        ends_at: str = task["ends_at"]
+        return work_id, created_at, starts_at, ends_at
+
+
 # NOTE: выполняется один раз в main.py.
 # NOTE: сперва нужно инициализировать работы
 async def init_tasks():
