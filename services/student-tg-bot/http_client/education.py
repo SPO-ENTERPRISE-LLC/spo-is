@@ -219,16 +219,10 @@ async def get_tasks():
     pass
 
 
-#
-# async def get_tasks_by_subject_id(
-#     subject_id: int, user_telegram_id: int
-# ) -> list[dict[str, Any]]:
-#     client = get_client()
-#     resp = await client.get(
-#         f"{EDUCATION_URL}/tasks/{subject_id}?user_telegram_id={user_telegram_id}"
-#     )
-#     return resp.json()
-#
+async def get_works_by_subject_id(subject_id: int) -> list[dict[str, Any]]:
+    client = get_client()
+    resp = await client.get(f"{EDUCATION_URL}/subjects/works/subject/{subject_id}")
+    return resp.json()
 
 
 async def init_works():
