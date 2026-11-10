@@ -122,7 +122,14 @@ async def handle_corporate_id(message: Message, state: FSMContext) -> None:
 # TODO:
 @main_router.callback_query(F.data == "send_file_lesson_menu")
 async def send_file_menu(callback: CallbackQuery) -> None:
-    await callback.message.edit_text(text="Предметы", reply_markup=await item_menu())
+    telegram_id: int = callback.message.from_user.id
+    user_id: UUID = await get_user_id_by_telegram(telegram_id)
+    corporate_id = await get_corporate_id(user_id)
+    group_id: int = await get_group_id_by_corporate(corporate_id)
+    tasks = await get_tasks_by_group_id(group_id)
+    await callback.message.edit_text(text="Задачи", reply_markup=await tasks_menu(tasks)) # TODO: на этом остановился.
+    # надо все удалить, пересоздать пользователя, сессию,
+    # создать пользователя в БД и все протестировать
 
 
 # TODO:
