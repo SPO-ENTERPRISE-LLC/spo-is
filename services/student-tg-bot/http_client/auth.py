@@ -42,7 +42,7 @@ async def check_user_authentication(
     return is_authorized.is_success
 
 
-async def check_user_profile(telegram_id: str) -> str | None:
+async def check_user_profile(telegram_id: str) -> str:
     client = get_client()
     session_data = await client.get(
         f"{AUTH_URL}/auth/sessions/current",
@@ -64,7 +64,7 @@ async def check_user_profile(telegram_id: str) -> str | None:
     user_login = user_data.get("login")
 
     if user_login is None:
-        return None
+        raise ValueError("Логин не можеть быть пустым")
 
     return user_login
 
