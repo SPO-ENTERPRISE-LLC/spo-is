@@ -150,7 +150,7 @@ async def output_main_menu(callback: CallbackQuery) -> None:
     )
 
 
-@main_router.message(Text.waiting_user_password, F.text)
+@main_router.message(Text.password, F.text)
 async def edit_user_password(message: Message, state: FSMContext) -> None:
     """
     Receive the corporate id, register the user and route to the main menu.
@@ -162,18 +162,18 @@ async def edit_user_password(message: Message, state: FSMContext) -> None:
 
     print("функция ожидания ввода id от пользователя")
 
-    user_password: str = message.text
+    user_password: str | None = message.text
     if user_password is None:
         await message.answer("Пароль не должен быть пустым. Введите его заново")
-        await state.set_state(Text.waiting_user_password)
+        await state.set_state(Text.password)
 
     state_data: dict[str, str] = await state.get_data()
-    user_login: str = state_data.get("waiting_user_login")
+    corporate_id: str = state_data.get("corporate_id")
 
     is_authenticated = await check_user_authentication(telegram_id)
     if is_authenticated == False:
         # NOTE: возможно пригодится сохранять сессию в State()
-        print(telegram_id, user_login, user_password)
+        print(telegram_id, corporate_id, user_password)
         # NOTE: пользователь должен инициализироваться один раз(для тестирования)
 
         await create_user(
