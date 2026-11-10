@@ -32,17 +32,6 @@ async def check_student(corporate_id: str):
     return resp.is_success
 
 
-# NOTE: выполняется один раз в main.py
-async def init_groups():
-    client = get_client()
-    groups: list[str] = ["09c33", "09c34", "09c35"]
-    for group in groups:
-        resp = await client.post(
-            f"{EDUCATION_URL}/students/groups/", json={"name": group}
-        )
-        print(f"init group {group}:", resp.status_code, resp.text)
-
-
 async def get_groups() -> list[dict[str, Any]]:
     client = get_client()
     resp = await client.get(f"{EDUCATION_URL}/students/groups/")
@@ -61,6 +50,43 @@ async def get_group_id_by_corporate_id(corporate_id: str) -> int:
     if resp is None:
         raise ValueError("Group not found")
     return resp
+
+
+async def get_student(
+    student_id: int,
+) -> dict[str, Any]:  # NOTE: подумать над архитектурой того, как получать student_id
+    client = get_client()
+    resp = await client.get(f"{EDUCATION_URL}/students/{student_id}")
+    return resp.json()
+
+
+# NOTE: выполняется один раз в main.py
+async def init_student(corporate_id: str) -> int:
+    client = get_client()
+    group_id: int = await get_group_id_by_corporate(corporate_id)
+    resp = await client.post(
+        f"{EDUCATION_URL}/students/",
+        json={
+            "group_id": group_id,
+            "corporate_id": corporate_id,
+            "name": "test",
+            "surname": "test",
+            "last_name": "test",
+        },
+    )
+    print("Init student:", resp.status_code, resp.text)
+    return resp.json().get("id")
+
+
+# NOTE: выполняется один раз в main.py
+async def init_groups():
+    client = get_client()
+    groups: list[str] = ["09c33", "09c34", "09c35"]
+    for group in groups:
+        resp = await client.post(
+            f"{EDUCATION_URL}/students/groups/", json={"name": group}
+        )
+        print(f"init group {group}:", resp.status_code, resp.text)
 
 
 # NOTE: выполняется один раз в main.py
