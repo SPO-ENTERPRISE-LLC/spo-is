@@ -199,20 +199,16 @@ async def get_user_profile(callback: CallbackQuery) -> None:
     :return: None
     :note: Calls check_user_profile(), which returns Student.id and Student group name.
     """
-    corporate_id: int = callback.from_user.id
-    user_login: str | None = await check_user_profile(str(corporate_id))
+    telegram_id: int = callback.from_user.id
+    corporate_id: str = await check_user_profile(telegram_id)
     student_name, student_surname, student_last_name = await get_student_name(
         corporate_id,
     )
-    if user_login is None:
-        await callback.message.answer(text="Логин неверный!")
-        return
-    else:
-        user_group: str = user_login[1:-2].replace("s", "с")
-        await callback.message.edit_text(
-            text=f"ФИО: {student_name} {student_surname} {student_last_name}\nВаша группа : {user_group}",
-            reply_markup=await profile_menu(),
-        )
+    user_group: str = corporate_id[1:-2].replace("s", "с")
+    await callback.message.edit_text(
+        text=f"ФИО: {student_name} {student_surname} {student_last_name}\nВаша группа : {user_group}",
+        reply_markup=await profile_menu(),
+    )
 
 
 # Education
