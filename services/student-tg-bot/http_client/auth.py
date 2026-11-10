@@ -1,3 +1,4 @@
+from uuid import UUID
 import httpx
 
 from http_client.client import get_client
@@ -9,6 +10,21 @@ async def init_telegram_provider() -> None:
     async with httpx.AsyncClient() as client:
         await client.post(f"{AUTH_URL}/auth/providers", json={"name": "telegram"})
 
+
+async def get_user_id_by_telegram(telegram_id: int) -> UUID:
+    client = get_client()
+    resp = await client.get(f"{AUTH_URL}/auth/sessions/current", params={"provider": "telegram", "external_id": telegram_id})
+    if resp.status_code in (401, 403, 404):
+        raise ValueError("Session not found", resp.status_code, resp.text)
+    session_data = resp.json()
+    return session_data.get("user_id")
+
+
+async def get_corporate_id(user_id: UUID) -> str:
+    client = get_client()
+    resp = await client.get(f"{AUTH_URL}/users/{user_id}", params={"user_id": str(user_id)})
+    resp_data = resp.json()
+    return resp_data.get("login")
 
 async def check_user_authentication(
     telegram_id: str,
