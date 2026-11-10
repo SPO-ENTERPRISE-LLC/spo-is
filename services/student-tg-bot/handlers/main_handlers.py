@@ -101,22 +101,22 @@ async def handle_corporate_id(message: Message, state: FSMContext) -> None:
     :param state:
     :return: None
     """
-    user_login: str | None = message.text
-    if user_login is None:
+    corporate_id: str | None = message.text
+    if corporate_id is None:
         await message.answer("Логин не может быть пустым. Введите его заново")
-        await state.set_state(Text.waiting_user_login)
+        await state.set_state(Text.corporate_id)
     reg: str = r"p\d\ds\d\d\d\d"
     groups: list[dict[str, Any]] = await get_groups()
-    user_group: str = user_login[1:-2].replace("s", "c")
-    if not re.match(reg, user_login) or all(
+    user_group: str = corporate_id[1:-2].replace("s", "c")
+    if not re.match(reg, corporate_id) or all(
         user_group not in group["name"] for group in groups
     ):
         await message.answer("Логин неверный. Введите его заново")
-        await state.set_state(Text.waiting_user_login)
+        await state.set_state(Text.corporate_id)
     else:
-        await state.update_data(waiting_user_login=user_login)
+        await state.update_data(corporate_id=corporate_id)
         await message.answer("Введите ваш пароль")
-        await state.set_state(Text.waiting_user_password)
+        await state.set_state(Text.password)
 
 
 # TODO:
