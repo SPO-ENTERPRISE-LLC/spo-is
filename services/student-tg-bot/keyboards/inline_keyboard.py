@@ -47,9 +47,6 @@ async def profile_menu() -> InlineKeyboardMarkup:
     ikb.add(InlineKeyboardButton(text="Назад", callback_data="main_menu"))
     ikb.adjust(1)
     return ikb.as_markup()
-    ikb.add(InlineKeyboardButton(text="Назад", callback_data="main_menu"))
-    ikb.adjust(1)
-    return ikb.as_markup()
 
 
 async def tasks_menu(tasks: list[dict[str, Any]]) -> InlineKeyboardMarkup:
