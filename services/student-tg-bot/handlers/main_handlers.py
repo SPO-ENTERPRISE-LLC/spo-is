@@ -227,26 +227,18 @@ async def get_user_profile(callback: CallbackQuery) -> None:
 
 # Education
 @main_router.callback_query(F.data.startswith("task_"))
-async def get_tasks_data(callback: CallbackQuery, state: FSMContext) -> None:
+async def handle_task_data(callback: CallbackQuery, state: FSMContext) -> None:
     await callback.answer()
-    state_data: dict[str, int] = await state.get_data()
-    subject_id: int = state_data.get("waiting_subject_id")
     task_id: int = int(callback.data.split("_")[-1])
-    user_telegram_id: int = callback.from_user.id
-    task_description, task_starts_at, task_ends_at = zip(
-        await get_task_data_by_task_id(task_id, subject_id, user_telegram_id)
-    )
-
+    work_id,_, starts_at, ends_at = await get_task_data(task_id)
+    work_name, work_description, file_id = await get_work_data(work_id)
     await callback.message.edit_text(
-        text=f"Описание: {task_description}\n"
-        f"Начало: {task_starts_at}\n"
-        f"Конец: {task_ends_at}",
-        reply_markup=await download_menu(subject_id),
+        text=f"Выбрано задание: {work_name}(Task={task_id})\n"
+        f"Описание: {work_description}\n"
+        f"Начало: {starts_at}\n"
+        f"Конец: {ends_at}",
+        reply_markup=await download_menu(task_id),
     )
-
-    await state.update_data(waiting_task_id=task_id)
-    await state.update_data(waiting_user_id=user_telegram_id)
-
 
 @main_router.callback_query(F.data == "sign_out")
 async def sign_out_handler(callback: CallbackQuery) -> None:
