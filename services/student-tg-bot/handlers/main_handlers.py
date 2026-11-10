@@ -212,21 +212,17 @@ async def get_user_profile(callback: CallbackQuery) -> None:
 
 
 # Education
-@main_router.callback_query(F.data.startswith("subject_"))
-async def get_subject_tasks(callback: CallbackQuery, state: FSMContext) -> None:
-    await callback.answer()
-    subject_id: int = int(callback.data.split("_")[-1])
-    user_telegram_id: int = callback.from_user.id
-
-    tasks: list[dict[str, Any]] = await get_tasks_by_subject_id(
-        subject_id, user_telegram_id
-    )
-
-    await state.update_data(waiting_subject_id=subject_id)
-
-    await callback.message.edit_text(
-        text="Список работ", reply_markup=await tasks_menu(tasks)
-    )
+# @main_router.callback_query(F.data.startswith("subject_"))
+# async def get_subject_tasks(callback: CallbackQuery, state: FSMContext) -> None:
+#     await callback.answer()
+#     subject_id: int = int(callback.data.split("_")[-1])
+#     works: list[dict[str, Any]] = await get_works_by_subject_id(subject_id)
+#
+#     await state.update_data(waiting_subject_id=subject_id)
+#
+#     await callback.message.edit_text(
+#         text="Список работ", reply_markup=await tasks_menu(works)
+#     )
 
 
 # Education
