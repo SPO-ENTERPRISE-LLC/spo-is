@@ -51,8 +51,8 @@ async def get_groups() -> list[dict[str, Any]]:
     return resp.json()
 
 
-async def get_group_id_by_group_name(user_login: str) -> int:
-    user_group: str = user_login[1:-2].replace("s", "c")
+async def get_group_id_by_corporate_id(corporate_id: str) -> int:
+    user_group: str = corporate_id[1:-2].replace("s", "c")
     client = get_client()
     groups = await client.get(f"{EDUCATION_URL}/students/groups/")
     resp: int | None = next(
