@@ -88,11 +88,11 @@ async def authentication_user(message: Message, state: FSMContext) -> None:
         "Введите ваш логин. Он должен быть в следующем формате : для 52-го студента группы 09с34 это p09s3452"
     )
     print(f"Статус авторизации для {telegram_id} : {is_authorized}")  # Полезный лог
-    await state.set_state(Text.waiting_user_login)
+    await state.set_state(Text.corporate_id)
 
 
-@main_router.message(Text.waiting_user_login, F.text)
-async def edit_user_login(message: Message, state: FSMContext) -> None:
+@main_router.message(Text.corporate_id, F.text)
+async def handle_corporate_id(message: Message, state: FSMContext) -> None:
     """
     Validate the selected login and advance the user to the corporate ID step.
 
