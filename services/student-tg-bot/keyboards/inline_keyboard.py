@@ -63,11 +63,10 @@ async def tasks_menu(tasks: list[dict[str, Any]]) -> InlineKeyboardMarkup:
     ikb.adjust(1)
     return ikb.as_markup()
 
-
-async def download_menu(subject_id: int) -> InlineKeyboardMarkup:
+async def download_menu(task_id: int) -> InlineKeyboardMarkup:
     ikb = InlineKeyboardBuilder()
     ikb.add(InlineKeyboardButton(text="Загрузить работу", callback_data="get_file"))
-    ikb.add(InlineKeyboardButton(text="Отмена", callback_data=f"subject_{subject_id}"))
+    ikb.add(InlineKeyboardButton(text="Отмена", callback_data="send_file_lesson_menu"))
     ikb.adjust(1)
 
     return ikb.as_markup()
