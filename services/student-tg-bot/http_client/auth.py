@@ -49,16 +49,15 @@ async def check_user_profile(telegram_id: str) -> str:
         params={"provider": "telegram", "external_id": telegram_id},
     )
     if session_data.status_code in (401, 403, 404):
-        print("Session not found", session_data.status_code, session_data.text)
-        return None
-
+        raise ValueError(
+            "Session not found", session_data.status_code, session_data.text
+        )
     session_data = session_data.json()
     user_id = session_data.get("user_id")
 
     user_data = await client.get(f"{AUTH_URL}/users/{user_id}")
     if user_data.status_code in (401, 403, 404):
-        print("User not found", user_data.status_code, user_data.text)
-        return None
+        raise ValueError("User not found", user_data.status_code, user_data.text)
     user_data = user_data.json()
     print(user_data)
     user_login = user_data.get("login")
