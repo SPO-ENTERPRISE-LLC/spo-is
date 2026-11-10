@@ -5,46 +5,12 @@ from http_client.client import get_client
 
 EDUCATION_URL = "http://127.0.0.1:8000/api/v1"
 
-"""
-Общее TODO
-- Протестировать инициализацию работ, тасков, 
-"""
-
-
-# NOTE: выполняется один раз в main.py
-async def init_student(corporate_id: str, user_login: str) -> int:
-    client = get_client()
-    group_id: int = await get_group_id_by_group_name(user_login)
-    resp = await client.post(
-        f"{EDUCATION_URL}/students/",
-        json={
-            "group_id": group_id,
-            "corporate_id": corporate_id,
-            "name": "test",
-            "surname": "test",
-            "last_name": "test",
-        },
-    )
-    print("Init student:", resp.status_code, resp.text)
-    return resp.json().get("id")
-
-
-# Not implemented
-async def get_student(
-    student_id: int,
-) -> dict[str, Any]:  # NOTE: подумать над архитектурой того, как получать student_id
-    client = get_client()
-    resp = await client.get(f"{EDUCATION_URL}/api/v1/students/{student_id}")
-    return resp.json()
-
-
-# Not implemented
 async def get_student_name(
-    corporate_id: int,
-) -> tuple[str, str, str]:  # NOTE: пока не работает
+    corporate_id: str,
+) -> tuple[str, str, str]:
     client = get_client()
     resp = await client.get(
-        f"{EDUCATION_URL}/students/{corporate_id}",
+        f"{EDUCATION_URL}/students/corporate/{corporate_id}",
     )
 
     print(
