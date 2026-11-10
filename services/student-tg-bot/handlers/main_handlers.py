@@ -134,8 +134,13 @@ async def send_file_menu(callback: CallbackQuery) -> None:
 
 # TODO:
 @main_router.callback_query(F.data == "get_file_lesson_menu")
-async def get_file_menu(callback: CallbackQuery) -> None:
-    await callback.message.edit_text(text="Предметы", reply_markup=await item_menu())
+async def get_file_menu(callback: CallbackQuery, state: FSMContext) -> None:
+    telegram_id: int = callback.message.from_user.id
+    user_id: UUID = await get_user_id_by_telegram(telegram_id)
+    corporate_id = await get_corporate_id(user_id)
+    group_id: int = await get_group_id_by_corporate(corporate_id)
+    tasks = await get_tasks_by_group_id(group_id)
+    await callback.message.edit_text(text="Задания от преподавателя", reply_markup=await tasks_menu(tasks)) # Другая клава
 
 
 @main_router.callback_query(F.data == "main_menu")
