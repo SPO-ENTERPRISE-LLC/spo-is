@@ -5,6 +5,7 @@ from http_client.client import get_client
 
 EDUCATION_URL = "http://127.0.0.1:8000/api/v1"
 
+
 async def get_student_name(
     corporate_id: str,
 ) -> tuple[str, str, str]:
@@ -120,16 +121,17 @@ async def get_subject_ids() -> list[int]:
 async def get_group_id_by_corporate(corporate_id: str) -> int:
     client = get_client()
     resp = await client.get(f"{EDUCATION_URL}/students/corporate/{corporate_id}")
-    if resp in (401,402,403,404):
+    if resp in (401, 402, 403, 404):
         raise ValueError("get_group_id_by_corporate:", resp.status_code, resp.text)
     resp_dict = resp.json()
     return resp_dict["group_id"]
 
 
-async def get_tasks_by_group_id(group_id: int) -> list[dict[str,Any]]:
+async def get_tasks_by_group_id(group_id: int) -> list[dict[str, Any]]:
     client = get_client()
     resp = await client.get(f"{EDUCATION_URL}/tasks/group/{group_id}")
     return resp.json()
+
 
 async def get_task_ids() -> list[int]:
     client = get_client()
@@ -237,7 +239,7 @@ async def init_works():
                     "subject_id": subject_id,
                     "title": title,
                     "description": "test",
-                    "file_id": None,  # TODO: доделать
+                    "file_id": None,
                 },
             )
             print(f"init work {subject_id}:", resp.status_code, resp.text)
