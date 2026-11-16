@@ -112,7 +112,7 @@ async def get_file_menu(callback: CallbackQuery) -> None:
 @main_router.callback_query(F.data == "main_menu")
 async def output_main_menu(callback: CallbackQuery) -> None:
     await callback.message.edit_text(
-        text="Бот по загрузке лаб", reply_markup=await main_menu()
+        text="Бот для загрузке лаб", reply_markup=await main_menu()
     )
 
 
@@ -164,21 +164,6 @@ async def get_user_profile(callback: CallbackQuery) -> None:
     )
 
 
-# Education
-# @main_router.callback_query(F.data.startswith("subject_"))
-# async def get_subject_tasks(callback: CallbackQuery, state: FSMContext) -> None:
-#     await callback.answer()
-#     subject_id: int = int(callback.data.split("_")[-1])
-#     works: list[dict[str, Any]] = await get_works_by_subject_id(subject_id)
-#
-#     await state.update_data(waiting_subject_id=subject_id)
-#
-#     await callback.message.edit_text(
-#         text="Список работ", reply_markup=await tasks_menu(works)
-#     )
-
-
-# Education
 @main_router.callback_query(F.data.startswith("task_"))
 async def handle_task_data(callback: CallbackQuery, state: FSMContext) -> None:
     await callback.answer()
