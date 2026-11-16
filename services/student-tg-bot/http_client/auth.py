@@ -21,11 +21,13 @@ async def get_user_id_by_telegram(telegram_id: int) -> str:
     return session_data["user_id"]
 
 
-async def get_corporate_id(user_id: UUID) -> str:
+async def get_corporate_id(user_id: str) -> str:
     client = get_client()
-    resp = await client.get(f"{AUTH_URL}/users/{user_id}", params={"user_id": str(user_id)})
+    resp = await client.get(f"{AUTH_URL}/users/{user_id}", params={"user_id": user_id})
+    resp.raise_for_status()
     resp_data = resp.json()
-    return resp_data.get("login")
+    return resp_data["login"]
+
 
 async def check_user_authentication(
     telegram_id: str,
