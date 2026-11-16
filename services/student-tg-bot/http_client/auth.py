@@ -10,7 +10,7 @@ async def init_telegram_provider() -> None:
         await client.post(f"{AUTH_URL}/auth/providers", json={"name": "telegram"})
 
 
-async def get_user_id_by_telegram(telegram_id: int) -> UUID:
+async def get_user_id_by_telegram(telegram_id: int) -> str:
     client = get_client()
     resp = await client.get(f"{AUTH_URL}/auth/sessions/current", params={"provider": "telegram", "external_id": telegram_id})
     if resp.status_code in (401, 403, 404):
