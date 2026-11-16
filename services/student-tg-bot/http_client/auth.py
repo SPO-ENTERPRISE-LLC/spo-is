@@ -12,11 +12,13 @@ async def init_telegram_provider() -> None:
 
 async def get_user_id_by_telegram(telegram_id: int) -> str:
     client = get_client()
-    resp = await client.get(f"{AUTH_URL}/auth/sessions/current", params={"provider": "telegram", "external_id": telegram_id})
-    if resp.status_code in (401, 403, 404):
-        raise ValueError("Session not found", resp.status_code, resp.text)
+    resp = await client.get(
+        f"{AUTH_URL}/auth/sessions/current",
+        params={"provider": "telegram", "external_id": telegram_id},
+    )
+    resp.raise_for_status()
     session_data = resp.json()
-    return session_data.get("user_id")
+    return session_data["user_id"]
 
 
 async def get_corporate_id(user_id: UUID) -> str:
