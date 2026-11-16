@@ -1,34 +1,36 @@
-import asyncio
 import re
+from pathlib import Path
 from typing import Any, final
-from uuid import UUID
+
+from httpx import HTTPStatusError, RequestError
 
 from aiogram import F, Router
 from aiogram.filters import CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
-from aiogram.types import CallbackQuery, Message
+from aiogram.types import BufferedInputFile, CallbackQuery, Message
 
 from http_client.auth import (
     check_user_authentication,
     check_user_profile,
-    create_user,
     create_user_session,
     delete_user_session,
-    get_user_id_by_telegram, get_corporate_id,
+    get_corporate_id,
+    get_user_id_by_telegram,
 )
 from http_client.education import (
+    download_file,
     get_groups,
     get_student_name,
     get_task_data,
     get_work_data,
-    get_works_by_subject_id,
-    init_student,
-    upload_file, get_group_id_by_corporate, get_tasks_by_group_id,
+    submit_task,
+    upload_file,
 )
 from keyboards.inline_keyboard import (
+    back_to_tasks_menu,
     download_menu,
-    item_menu,
+    get_tasks_menu,
     main_menu,
     profile_menu,
     tasks_menu,
