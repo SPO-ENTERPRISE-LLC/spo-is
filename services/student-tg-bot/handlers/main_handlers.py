@@ -179,6 +179,25 @@ async def handle_task_data(callback: CallbackQuery, state: FSMContext) -> None:
         reply_markup=await download_menu(),
     )
 
+
+@main_router.callback_query(F.data.startswith("get_task_"))
+async def get_handle_task_data(callback: CallbackQuery, state: FSMContext) -> None:
+    await callback.answer()
+    task_id: int = int(callback.data.split("_")[-1])
+    await state.update_data(task_id=task_id)
+    work_id, created_at, starts_at, ends_at = await get_task_data(task_id)
+    work_name, work_description, file_id = await get_work_data(work_id)
+    await callback.message.edit_text(
+        text=f"Выбрано задание: {work_name}(Task={task_id})\n"
+        f"Описание: {work_description}\n"
+        f"Начало: {starts_at}\n"
+        f"Конец: {ends_at}",
+    )
+    raw_bytes = await download_file(file_id)
+    file_obj = BufferedInputFile(file=raw_bytes, filename=work_name + ".docx")
+    await callback.message.answer_document(document=file_obj)
+
+
 @main_router.callback_query(F.data == "sign_out")
 async def sign_out_handler(callback: CallbackQuery) -> None:
     await callback.answer()
