@@ -53,14 +53,6 @@ async def get_group_id_by_corporate_id(corporate_id: str) -> int:
     return resp
 
 
-async def get_student(
-    student_id: int,
-) -> dict[str, Any]:  # NOTE: подумать над архитектурой того, как получать student_id
-    client = get_client()
-    resp = await client.get(f"{EDUCATION_URL}/students/{student_id}")
-    return resp.json()
-
-
 # NOTE: выполняется один раз в main.py
 async def init_student(corporate_id: str) -> int:
     client = get_client()
@@ -215,10 +207,6 @@ async def init_tasks():
                     print(f"init task {task}:", resp.status_code, resp.text)
     except Exception as e:
         print(e)
-
-
-async def get_tasks():
-    pass
 
 
 async def get_works_by_subject_id(subject_id: int) -> list[dict[str, Any]]:
