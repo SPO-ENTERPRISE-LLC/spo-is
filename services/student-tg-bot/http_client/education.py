@@ -240,8 +240,10 @@ async def init_works():
             print(f"init work {subject_id}:", resp.status_code, resp.text)
 
 
-async def get_works():
-    pass
+async def download_file(file_id: int) -> bytes:
+    client = get_client()
+    resp = await client.get(f"{EDUCATION_URL}/files/{file_id}/download")
+    return resp.content
 
 
 # TODO: проверить
