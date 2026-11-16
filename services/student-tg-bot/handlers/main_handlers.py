@@ -93,7 +93,6 @@ async def handle_corporate_id(message: Message, state: FSMContext) -> None:
         await state.set_state(Text.password)
 
 
-# TODO:
 @main_router.callback_query(F.data == "send_file_lesson_menu")
 async def send_file_menu(callback: CallbackQuery) -> None:
     telegram_id: int = callback.message.from_user.id
