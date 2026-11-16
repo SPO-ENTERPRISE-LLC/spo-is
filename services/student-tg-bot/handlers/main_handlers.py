@@ -118,12 +118,6 @@ async def output_main_menu(callback: CallbackQuery) -> None:
 
 @main_router.message(Text.password, F.text)
 async def edit_user_password(message: Message, state: FSMContext) -> None:
-    """
-    Receive the corporate id, register the user and route to the main menu.
-
-    :return: None
-    """
-
     telegram_id: str = str(message.from_user.id)
 
     print("функция ожидания ввода id от пользователя")
