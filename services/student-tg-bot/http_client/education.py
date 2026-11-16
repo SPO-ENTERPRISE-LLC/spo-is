@@ -259,3 +259,20 @@ async def upload_file(
     resp.raise_for_status()
     print("Upload file:", resp.status_code, resp.text)
     return resp.json()["id"]
+
+
+async def submit_task(
+    task_id: int, corporate_id: str, file_id: int, submitted_by_user_id: str
+) -> None:
+    student_id = await get_student_id_by_corporate_id(corporate_id)
+    client = get_client()
+    submission: dict[str, Any] = {
+        "task_id": task_id,
+        "student_id": student_id,
+        "submitted_by_user_id": submitted_by_user_id,
+        "submitted_via": "telegram",
+        "file_id": file_id,
+    }
+    resp = await client.post(f"{EDUCATION_URL}/tasks/submissions/", json=submission)
+    resp.raise_for_status()
+    print("submit task: ", resp.status_code, resp.text)
