@@ -246,9 +246,16 @@ async def download_file(file_id: int) -> bytes:
     return resp.content
 
 
-# TODO: проверить
-async def upload_file(file) -> int:
+async def upload_file(
+    binary_data: bytes,
+    filename: str = "upload",
+    content_type: str = "application/octet-stream",
+) -> int:
     client = get_client()
-    resp = await client.post(f"{EDUCATION_URL}/files/", files={"file": file})
+    resp = await client.post(
+        f"{EDUCATION_URL}/files/",
+        files={"file": (filename, binary_data, content_type)},
+    )
+    resp.raise_for_status()
     print("Upload file:", resp.status_code, resp.text)
     return resp.json()["id"]
