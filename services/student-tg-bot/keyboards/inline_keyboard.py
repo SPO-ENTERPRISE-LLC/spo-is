@@ -75,7 +75,8 @@ async def get_tasks_menu(telegram_id: int) -> InlineKeyboardMarkup:
     ikb.adjust(1)
     return ikb.as_markup()
 
-async def download_menu(task_id: int) -> InlineKeyboardMarkup:
+
+async def download_menu() -> InlineKeyboardMarkup:
     ikb = InlineKeyboardBuilder()
     ikb.add(InlineKeyboardButton(text="Загрузить работу", callback_data="get_file"))
     ikb.add(InlineKeyboardButton(text="Отмена", callback_data="send_file_lesson_menu"))
