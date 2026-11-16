@@ -33,6 +33,13 @@ async def check_student(corporate_id: str):
     return resp.is_success
 
 
+async def get_student_id_by_corporate_id(corporate_id: str) -> int:
+    client = get_client()
+    resp = await client.get(f"{EDUCATION_URL}/students/corporate/{corporate_id}")
+    resp.raise_for_status()
+    return resp.json()["id"]
+
+
 async def get_groups() -> list[dict[str, Any]]:
     client = get_client()
     resp = await client.get(f"{EDUCATION_URL}/students/groups/")
