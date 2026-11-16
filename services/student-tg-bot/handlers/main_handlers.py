@@ -136,10 +136,10 @@ async def edit_user_password(message: Message, state: FSMContext) -> None:
         print(telegram_id, corporate_id, user_password)
         # NOTE: пользователь должен инициализироваться один раз(для тестирования)
 
-        await create_user(
-            telegram_id, corporate_id, user_password
-        )  # NOTE: потом убрать
-        await init_student(corporate_id)
+        # await create_user(
+        #     telegram_id, corporate_id, user_password
+        # )  # NOTE: потом убрать
+        # await init_student(corporate_id)
 
         await create_user_session(telegram_id, corporate_id, user_password)
         await message.answer("Вы вошли в аккаунт!")
