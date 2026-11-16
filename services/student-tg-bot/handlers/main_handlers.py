@@ -176,7 +176,7 @@ async def handle_task_data(callback: CallbackQuery, state: FSMContext) -> None:
         f"Описание: {work_description}\n"
         f"Начало: {starts_at}\n"
         f"Конец: {ends_at}",
-        reply_markup=await download_menu(task_id),
+        reply_markup=await download_menu(),
     )
 
 @main_router.callback_query(F.data == "sign_out")
