@@ -83,3 +83,13 @@ async def download_menu() -> InlineKeyboardMarkup:
     ikb.adjust(1)
 
     return ikb.as_markup()
+
+
+async def back_to_tasks_menu() -> InlineKeyboardMarkup:
+    ikb = InlineKeyboardBuilder()
+    ikb.add(
+        InlineKeyboardButton(
+            text="К выбору заданий", callback_data="send_file_lesson_menu"
+        )
+    )
+    return ikb.as_markup()
