@@ -220,20 +220,38 @@ async def cmd_upload(callback: CallbackQuery, state: FSMContext) -> None:
 
 @main_router.message(Upload.waiting_file, F.document)
 async def upload_file_from_user(message: Message, state: FSMContext) -> None:
-    """
-    Receive a file from the user and persist it via ``add_work``
-
-
-    :return: None
-    :note: Calls add_work(), that converts document into binary form and insert it into the database.
-
-    """
-    file = await message.bot.get_file(message.document.file_id)
-    # await message.bot.download_file(file.file_path, destination=file_path)
-
-    file_id: int = await upload_file(file)
-    # TODO: пересмотреть при тестировании
-    await asyncio.sleep(3)
-
+    telegram_id: int = message.from_user.id
+    state_data = await state.get_data()
+    task_id: int = state_data["task_id"]
+    path = Path(__file__).parent.parent / "tmp"
+    path.mkdir(parents=True, exist_ok=True)
+    file_path: Path | None = None
+    try:
+        user_id = await get_user_id_by_telegram(telegram_id)
+        corporate_id = await get_corporate_id(user_id)
+        file = await message.bot.get_file(message.document.file_id)
+        file_path = path / file.file_unique_id
+        await message.bot.download_file(file.file_path, destination=file_path)
+        binary_data = await document_to_binary(file_path)
+        file_id = await upload_file(
+            binary_data,
+            filename=message.document.file_name or "upload",
+            content_type=message.document.mime_type or "application/octet-stream",
+        )
+        await submit_task(task_id, corporate_id, file_id, submitted_by_user_id=user_id)
+    except HTTPStatusError as exc:
+        if exc.response.status_code == 409:
+            await message.answer("Задание уже сдано")
+            await start_message(message)
+        else:
+            await message.answer("Не удалось сдать задание. Попробуйте ещё раз")
+        return
+    except RequestError:
+        await message.answer("Сервис недоступен")
+        return
+    finally:
+        if file_path is not None:
+            file_path.unlink(missing_ok=True)
+    await state.clear()
     await message.answer("Файл загружен")
     await start_message(message)
