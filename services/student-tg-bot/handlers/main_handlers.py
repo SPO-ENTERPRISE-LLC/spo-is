@@ -103,6 +103,7 @@ async def send_file_menu(callback: CallbackQuery) -> None:
     await callback.message.edit_text(text="Задачи", reply_markup=await tasks_menu(tasks)) # TODO: на этом остановился.
     # надо все удалить, пересоздать пользователя, сессию,
     # создать пользователя в БД и все протестировать
+    telegram_id: int = callback.from_user.id
 
 
 @main_router.callback_query(F.data == "get_file_lesson_menu")
@@ -113,6 +114,7 @@ async def get_file_menu(callback: CallbackQuery, state: FSMContext) -> None:
     group_id: int = await get_group_id_by_corporate(corporate_id)
     tasks = await get_tasks_by_group_id(group_id)
     await callback.message.edit_text(text="Задания от преподавателя", reply_markup=await tasks_menu(tasks)) # Другая клава
+    telegram_id: int = callback.from_user.id
 
 
 @main_router.callback_query(F.data == "main_menu")
