@@ -1,12 +1,8 @@
-from typing import Any
-
 from aiogram.utils.keyboard import (
     InlineKeyboardBuilder,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
 )
-
-from http_client.education import get_subjects
 
 
 async def main_menu() -> InlineKeyboardMarkup:
