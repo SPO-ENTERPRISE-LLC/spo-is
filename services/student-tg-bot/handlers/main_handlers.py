@@ -46,10 +46,6 @@ class Upload(StatesGroup):
 
 @final
 class Text(StatesGroup):
-    """
-    FSM states for creating a Student entity (group + ID)
-    """
-
     corporate_id = State()
     password = State()
 
@@ -58,20 +54,11 @@ main_router = Router()
 
 
 async def start_message(message: Message) -> None:
-    """
-    Handle the start message and show the main menu
-    """
     await message.answer(text="Бот по загрузке лаб", reply_markup=await main_menu())
 
 
 @main_router.message(CommandStart())
 async def authentication_user(message: Message, state: FSMContext) -> None:
-    """
-    Handle the /start command and check user authentication
-
-    :param message: incoming message from telegram by /start
-    :return: None
-    """
     telegram_id: str = str(message.from_user.id)
 
     is_authorized = await check_user_authentication(telegram_id)
@@ -88,14 +75,6 @@ async def authentication_user(message: Message, state: FSMContext) -> None:
 
 @main_router.message(Text.corporate_id, F.text)
 async def handle_corporate_id(message: Message, state: FSMContext) -> None:
-    """
-    Validate the selected login and advance the user to the corporate ID step.
-
-
-    :param callback:
-    :param state:
-    :return: None
-    """
     corporate_id: str | None = message.text
     if corporate_id is None:
         await message.answer("Логин не может быть пустым. Введите его заново")
