@@ -105,7 +105,6 @@ async def send_file_menu(callback: CallbackQuery) -> None:
     # создать пользователя в БД и все протестировать
 
 
-# TODO:
 @main_router.callback_query(F.data == "get_file_lesson_menu")
 async def get_file_menu(callback: CallbackQuery, state: FSMContext) -> None:
     telegram_id: int = callback.message.from_user.id
