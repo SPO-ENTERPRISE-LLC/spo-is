@@ -1,4 +1,3 @@
-from uuid import UUID
 import httpx
 
 from http_client.client import get_client
