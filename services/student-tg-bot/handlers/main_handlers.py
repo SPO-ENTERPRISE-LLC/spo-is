@@ -150,15 +150,8 @@ async def edit_user_password(message: Message, state: FSMContext) -> None:
     await state.clear()
 
 
-# Not implemented
 @main_router.callback_query(F.data == "get_user_profile")
 async def get_user_profile(callback: CallbackQuery) -> None:
-    """
-    Output user's profile(id and group)
-
-    :return: None
-    :note: Calls check_user_profile(), which returns Student.id and Student group name.
-    """
     telegram_id: int = callback.from_user.id
     corporate_id: str = await check_user_profile(telegram_id)
     student_name, student_surname, student_last_name = await get_student_name(
