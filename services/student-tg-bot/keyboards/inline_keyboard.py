@@ -54,13 +54,20 @@ async def tasks_menu(telegram_id: int) -> InlineKeyboardMarkup:
     return ikb.as_markup()
 
 
-async def tasks_menu(tasks: list[dict[str, Any]]) -> InlineKeyboardMarkup:
+async def get_tasks_menu(telegram_id: int) -> InlineKeyboardMarkup:
+    from http_client.auth import get_corporate_id, get_user_id_by_telegram
+    from http_client.education import get_group_id_by_corporate, get_tasks_by_group_id
+
     ikb = InlineKeyboardBuilder()
+    user_id: str = await get_user_id_by_telegram(telegram_id)
+    corporate_id = await get_corporate_id(user_id)
+    group_id: int = await get_group_id_by_corporate(corporate_id)
+    tasks = await get_tasks_by_group_id(group_id)
     for task in tasks:
         ikb.add(
             InlineKeyboardButton(
                 text=f"Task id={task['id']}",
-                callback_data=f"task_{task['id']}",
+                callback_data=f"get_task_{task['id']}",
             )
         )
 
