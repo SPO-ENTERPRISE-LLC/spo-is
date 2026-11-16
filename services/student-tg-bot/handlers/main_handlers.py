@@ -168,7 +168,8 @@ async def get_user_profile(callback: CallbackQuery) -> None:
 async def handle_task_data(callback: CallbackQuery, state: FSMContext) -> None:
     await callback.answer()
     task_id: int = int(callback.data.split("_")[-1])
-    work_id,_, starts_at, ends_at = await get_task_data(task_id)
+    await state.update_data(task_id=task_id)
+    work_id, created_at, starts_at, ends_at = await get_task_data(task_id)
     work_name, work_description, file_id = await get_work_data(work_id)
     await callback.message.edit_text(
         text=f"Выбрано задание: {work_name}(Task={task_id})\n"
