@@ -35,20 +35,13 @@ from keyboards.inline_keyboard import (
     profile_menu,
     tasks_menu,
 )
-
-EDUCATION_URL = "http://127.0.0.1:8000"
+from service.file_service import document_to_binary
 
 
 @final
 class Upload(StatesGroup):
-    """http://127.0.0.1:8001
-    FSM states for receiving file uploads from the user
-    """
-
-    waiting_subject_id = State()
-    waiting_task_id = State()
-    waiting_user_id = State()
     waiting_file = State()
+    task_id = State()
 
 
 @final
