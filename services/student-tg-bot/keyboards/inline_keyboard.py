@@ -25,14 +25,8 @@ async def main_menu() -> InlineKeyboardMarkup:
     )
 
 
-async def item_menu() -> InlineKeyboardMarkup:
-    subjects: list[tuple[str, str]] = await get_subjects()
+async def profile_menu() -> InlineKeyboardMarkup:
     ikb = InlineKeyboardBuilder()
-    for subject in subjects:
-        ikb.add(
-            InlineKeyboardButton(text=subject[1], callback_data=f"subject_{subject[0]}")
-        )
-
     ikb.add(InlineKeyboardButton(text="Назад", callback_data="main_menu"))
     ikb.adjust(1)
     return ikb.as_markup()
