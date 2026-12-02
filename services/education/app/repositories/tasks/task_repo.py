@@ -11,7 +11,13 @@ class TaskRepository(BaseRepository[Task]):
 
     async def list_by_work(self, work_id: int) -> list[Task]:
         result = await self.session.execute(
-            select(Task).where(Task.work_id == work_id)
+            select(Task).where(Task.work_id == work_id).options(selectinload(Task.work))
+        )
+        return list(result.scalars().all())
+
+    async def list_with_work(self) -> list[Task]:
+        result = await self.session.execute(
+            select(Task).options(selectinload(Task.work))
         )
         return list(result.scalars().all())
 
