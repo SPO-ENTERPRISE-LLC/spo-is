@@ -8,6 +8,4 @@ dependencies = []
 members = [
     "services/*",
 ]
-exclude = [
-    "services/student-tg-bot",
-]
+
