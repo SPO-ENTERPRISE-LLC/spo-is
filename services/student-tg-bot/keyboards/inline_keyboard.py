@@ -33,12 +33,12 @@ async def profile_menu() -> InlineKeyboardMarkup:
 
 
 async def tasks_menu(telegram_id: int) -> InlineKeyboardMarkup:
-    from http_client.auth import get_corporate_id, get_user_id_by_telegram
+    from http_client.auth import get_corporate_id_by_user_id, get_user_id_by_telegram
     from http_client.education import get_group_id_by_corporate, get_tasks_by_group_id
 
     ikb = InlineKeyboardBuilder()
     user_id: str = await get_user_id_by_telegram(telegram_id)
-    corporate_id = await get_corporate_id(user_id)
+    corporate_id = await get_corporate_id_by_user_id(user_id)
     group_id: int = await get_group_id_by_corporate(corporate_id)
     tasks = await get_tasks_by_group_id(group_id)
     for task in tasks:
@@ -55,12 +55,12 @@ async def tasks_menu(telegram_id: int) -> InlineKeyboardMarkup:
 
 
 async def get_tasks_menu(telegram_id: int) -> InlineKeyboardMarkup:
-    from http_client.auth import get_corporate_id, get_user_id_by_telegram
+    from http_client.auth import get_corporate_id_by_user_id, get_user_id_by_telegram
     from http_client.education import get_group_id_by_corporate, get_tasks_by_group_id
 
     ikb = InlineKeyboardBuilder()
     user_id: str = await get_user_id_by_telegram(telegram_id)
-    corporate_id = await get_corporate_id(user_id)
+    corporate_id = await get_corporate_id_by_user_id(user_id)
     group_id: int = await get_group_id_by_corporate(corporate_id)
     tasks = await get_tasks_by_group_id(group_id)
     for task in tasks:

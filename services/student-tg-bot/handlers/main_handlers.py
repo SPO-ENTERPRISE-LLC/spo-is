@@ -15,7 +15,7 @@ from http_client.auth import (
     check_user_profile,
     create_user_session,
     delete_user_session,
-    get_corporate_id,
+    get_corporate_id_by_user_id,
     get_user_id_by_telegram,
 )
 from http_client.education import (
@@ -46,7 +46,7 @@ class Upload(StatesGroup):
 
 @final
 class Text(StatesGroup):
-    corporate_id = State()
+    login = State()
     password = State()
 
 
@@ -70,25 +70,18 @@ async def authentication_user(message: Message, state: FSMContext) -> None:
         "Введите ваш логин. Он должен быть в следующем формате : для 52-го студента группы 09с34 это p09s3452"
     )
     print(f"Статус авторизации для {telegram_id} : {is_authorized}")  # Полезный лог
-    await state.set_state(Text.corporate_id)
+    await state.set_state(Text.login)
 
 
-@main_router.message(Text.corporate_id, F.text)
-async def handle_corporate_id(message: Message, state: FSMContext) -> None:
-    corporate_id: str | None = message.text
-    if corporate_id is None:
+@main_router.message(Text.login, F.text)
+async def handle_login(message: Message, state: FSMContext) -> None:
+    login: str | None = message.text
+    if login is None:
         await message.answer("Логин не может быть пустым. Введите его заново")
-        await state.set_state(Text.corporate_id)
-    reg: str = r"p\d\ds\d\d\d\d"
-    groups: list[dict[str, Any]] = await get_groups()
-    user_group: str = corporate_id[1:-2].replace("s", "c")
-    if not re.match(reg, corporate_id) or all(
-        user_group not in group["name"] for group in groups
-    ):
-        await message.answer("Логин неверный. Введите его заново")
-        await state.set_state(Text.corporate_id)
+        await state.set_state(Text.login)
+        return
     else:
-        await state.update_data(corporate_id=corporate_id)
+        await state.update_data(login=login)
         await message.answer("Введите ваш пароль")
         await state.set_state(Text.password)
 
@@ -117,43 +110,48 @@ async def output_main_menu(callback: CallbackQuery) -> None:
 
 
 @main_router.message(Text.password, F.text)
-async def edit_user_password(message: Message, state: FSMContext) -> None:
+async def handle_user_password(message: Message, state: FSMContext) -> None:
     telegram_id: str = str(message.from_user.id)
-
-    print("функция ожидания ввода id от пользователя")
 
     user_password: str | None = message.text
     if user_password is None:
         await message.answer("Пароль не должен быть пустым. Введите его заново")
         await state.set_state(Text.password)
+        return
 
     state_data: dict[str, str] = await state.get_data()
-    corporate_id: str = state_data.get("corporate_id")
+    login: str = state_data.get("login")
 
-    is_authenticated = await check_user_authentication(telegram_id)
-    if is_authenticated == False:
-        # NOTE: возможно пригодится сохранять сессию в State()
-        print(telegram_id, corporate_id, user_password)
-        # NOTE: пользователь должен инициализироваться один раз(для тестирования)
+    try:
+        is_authenticated = await check_user_authentication(telegram_id)
+        if not is_authenticated:
+            resp = await create_user_session(telegram_id, login, user_password)
+    except RequestError:
+        await message.answer("Сервис авторизации недоступен. Попробуйте позже.")
+        return
 
-        # await create_user(
-        #     telegram_id, corporate_id, user_password
-        # )  # NOTE: потом убрать
-        # await init_student(corporate_id)
-
-        await create_user_session(telegram_id, corporate_id, user_password)
-        await message.answer("Вы вошли в аккаунт!")
-        await start_message(message)
-    else:
-        await start_message(message)
+    if not is_authenticated:
+        if resp.status_code in (201, 409):
+            await message.answer("Вы успешно вошли!")
+        elif resp.status_code == 401:
+            await message.answer("Неверный пароль. Введите его заново")
+            await state.set_state(Text.password)
+            return
+        else:
+            await message.answer(
+                "Не удалось войти. Попробуйте позже или начните заново: /start"
+            )
+            return
 
     await state.clear()
+    await start_message(message)
 
 
 @main_router.callback_query(F.data == "get_user_profile")
 async def get_user_profile(callback: CallbackQuery) -> None:
     telegram_id: int = callback.from_user.id
-    corporate_id: str = await check_user_profile(telegram_id)
+    user_id = await get_user_id_by_telegram(telegram_id)
+    corporate_id = await get_corporate_id_by_user_id(user_id)
     student_name, student_surname, student_last_name = await get_student_name(
         corporate_id,
     )
@@ -228,7 +226,7 @@ async def upload_file_from_user(message: Message, state: FSMContext) -> None:
     file_path: Path | None = None
     try:
         user_id = await get_user_id_by_telegram(telegram_id)
-        corporate_id = await get_corporate_id(user_id)
+        corporate_id = await get_corporate_id_by_user_id(user_id)
         file = await message.bot.get_file(message.document.file_id)
         file_path = path / file.file_unique_id
         await message.bot.download_file(file.file_path, destination=file_path)

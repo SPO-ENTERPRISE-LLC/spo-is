@@ -14,6 +14,6 @@ def get_client() -> httpx.AsyncClient:
 
 async def close_client() -> None:
     global client
-    if client is not None or not client.is_closed:
+    if client is not None and not client.is_closed:
         await client.aclose()
     client = None

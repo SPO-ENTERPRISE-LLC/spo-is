@@ -33,7 +33,7 @@ async def check_student(corporate_id: str):
     return resp.is_success
 
 
-async def get_student_id_by_corporate_id(corporate_id: str) -> int:
+async def get_student_id_by_corporate(corporate_id: str) -> int:
     client = get_client()
     resp = await client.get(f"{EDUCATION_URL}/students/corporate/{corporate_id}")
     resp.raise_for_status()
@@ -264,7 +264,7 @@ async def upload_file(
 async def submit_task(
     task_id: int, corporate_id: str, file_id: int, submitted_by_user_id: str
 ) -> None:
-    student_id = await get_student_id_by_corporate_id(corporate_id)
+    student_id = await get_student_id_by_corporate(corporate_id)
     client = get_client()
     submission: dict[str, Any] = {
         "task_id": task_id,

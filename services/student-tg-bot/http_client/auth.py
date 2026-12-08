@@ -1,4 +1,5 @@
 import httpx
+from aiohttp.web_response import Response
 
 from http_client.client import get_client
 
@@ -21,12 +22,14 @@ async def get_user_id_by_telegram(telegram_id: int) -> str:
     return session_data["user_id"]
 
 
-async def get_corporate_id(user_id: str) -> str:
+async def get_corporate_id_by_user_id(user_id: str) -> str:
     client = get_client()
     resp = await client.get(f"{AUTH_URL}/users/{user_id}", params={"user_id": user_id})
     resp.raise_for_status()
-    resp_data = resp.json()
-    return resp_data["login"]
+    corporate_id = resp.json()["corporate_id"]
+    if corporate_id is None:
+        raise ValueError("Corporate id not found")
+    return corporate_id
 
 
 async def check_user_authentication(
@@ -77,12 +80,13 @@ async def delete_user_session(telegram_id: str) -> None:
         f"{AUTH_URL}/auth/sessions/current",
         params={"provider": "telegram", "external_id": telegram_id},
     )
-    session_id = session_data.json().get("session_id")
-    resp = await client.delete(f"{AUTH_URL}/auth/sessions/{session_id}")
-    print(f"удаление сессии {resp.status_code}, resp.text: {resp.text}")
+    if session_data.is_success:
+        session_id = session_data.json().get("session_id")
+        resp = await client.delete(f"{AUTH_URL}/auth/sessions/{session_id}")
+        print(f"удаление сессии {resp.status_code}, resp.text: {resp.text}")
 
 
-async def create_user_session(telegram_id: str, login: str, password: str) -> None:
+async def create_user_session(telegram_id: str, login: str, password: str) -> httpx.Response:
     client = get_client()
     resp = await client.post(
         f"{AUTH_URL}/auth/sessions",
@@ -93,7 +97,7 @@ async def create_user_session(telegram_id: str, login: str, password: str) -> No
             "login": login,
         },
     )
-    print(f"создание сессии {resp.status_code}, resp.text: {resp.text}")
+    return resp
 
 
 async def create_user(telegram_id: str, login: str, password: str) -> None:
