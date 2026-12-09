@@ -1,9 +1,12 @@
-from datetime import datetime, timedelta
+import os
 from typing import Any
 
 from http_client.client import get_client
+from dotenv import load_dotenv
 
-EDUCATION_URL = "http://127.0.0.1:8000/api/v1"
+load_dotenv()
+
+EDUCATION_URL = os.getenv("EDUCATION_URL")
 
 
 async def get_student_name(
