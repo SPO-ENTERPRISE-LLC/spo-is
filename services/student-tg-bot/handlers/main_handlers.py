@@ -33,8 +33,6 @@ from keyboards.inline_keyboard import (
     tasks_menu,
 )
 from service.file_service import document_to_binary
-from test.auth_test_data import create_user
-from test.education_test_data import init_student
 
 
 @final
