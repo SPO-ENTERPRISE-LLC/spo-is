@@ -124,22 +124,20 @@ async def handle_user_password(message: Message, state: FSMContext) -> None:
         is_authenticated = await check_user_authentication(telegram_id)
         if not is_authenticated:
             resp = await create_user_session(telegram_id, login, user_password)
+            if resp.status_code in (201, 409):
+                await message.answer("Вы успешно вошли!")
+            elif resp.status_code == 401:
+                await message.answer("Неверный пароль. Введите его заново")
+                await state.set_state(Text.password)
+                return
+            else:
+                await message.answer(
+                    "Не удалось войти. Попробуйте позже или начните заново: /start"
+                )
+                return
     except RequestError:
         await message.answer("Сервис авторизации недоступен. Попробуйте позже.")
         return
-
-    if not is_authenticated:
-        if resp.status_code in (201, 409):
-            await message.answer("Вы успешно вошли!")
-        elif resp.status_code == 401:
-            await message.answer("Неверный пароль. Введите его заново")
-            await state.set_state(Text.password)
-            return
-        else:
-            await message.answer(
-                "Не удалось войти. Попробуйте позже или начните заново: /start"
-            )
-            return
 
     await state.clear()
     await start_message(message)
