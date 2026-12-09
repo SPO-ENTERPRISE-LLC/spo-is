@@ -1,3 +1,5 @@
+import os
+
 import httpx
 from http_client.client import get_client
 from dotenv import load_dotenv
