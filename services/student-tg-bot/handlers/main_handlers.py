@@ -116,7 +116,6 @@ async def handle_user_password(message: Message, state: FSMContext) -> None:
     if user_password is None:
         await message.answer("Пароль не должен быть пустым. Введите его заново")
         await state.set_state(Text.password)
-        return
 
     state_data: dict[str, str] = await state.get_data()
     login: str = state_data.get("login")
