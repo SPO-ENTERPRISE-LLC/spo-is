@@ -1,6 +1,5 @@
-import re
 from pathlib import Path
-from typing import Any, final
+from typing import final
 
 from httpx import HTTPStatusError, RequestError
 
@@ -12,7 +11,6 @@ from aiogram.types import BufferedInputFile, CallbackQuery, Message
 
 from http_client.auth import (
     check_user_authentication,
-    check_user_profile,
     create_user_session,
     delete_user_session,
     get_corporate_id_by_user_id,
@@ -20,7 +18,6 @@ from http_client.auth import (
 )
 from http_client.education import (
     download_file,
-    get_groups,
     get_student_name,
     get_task_data,
     get_work_data,
@@ -36,6 +33,8 @@ from keyboards.inline_keyboard import (
     tasks_menu,
 )
 from service.file_service import document_to_binary
+from test.auth_test_data import create_user
+from test.education_test_data import init_student
 
 
 @final
