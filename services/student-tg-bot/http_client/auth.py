@@ -1,10 +1,10 @@
 import httpx
-from aiohttp.web_response import Response
-
 from http_client.client import get_client
+from dotenv import load_dotenv
 
-AUTH_URL = "http://127.0.0.1:8001"
+load_dotenv()
 
+AUTH_URL = os.getenv("AUTH_URL")
 
 async def init_telegram_provider() -> None:
     async with httpx.AsyncClient() as client:
