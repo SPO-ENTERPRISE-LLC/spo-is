@@ -102,14 +102,3 @@ async def create_user_session(telegram_id: str, login: str, password: str) -> ht
     return resp
 
 
-async def create_user(telegram_id: str, login: str, password: str) -> None:
-    client = get_client()
-    resp = await client.post(
-        f"{AUTH_URL}/users",
-        json={
-            "login": login,
-            "password": password,
-            "corporate_id": telegram_id,
-        },
-    )
-    print(f"пользователь {resp.status_code}")
