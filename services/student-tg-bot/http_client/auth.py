@@ -8,11 +8,6 @@ load_dotenv()
 
 AUTH_URL = os.getenv("AUTH_URL")
 
-async def init_telegram_provider() -> None:
-    async with httpx.AsyncClient() as client:
-        await client.post(f"{AUTH_URL}/auth/providers", json={"name": "telegram"})
-
-
 async def get_user_id_by_telegram(telegram_id: int) -> str:
     client = get_client()
     resp = await client.get(

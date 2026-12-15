@@ -1,83 +1,68 @@
-from datetime import timedelta, datetime
-from typing import Any
+from datetime import UTC, datetime, timedelta
 
-from http_client.client import get_client
-from http_client.education import EDUCATION_URL, get_subject_ids, get_group_ids, get_work_data_by_subject_ids, \
-    get_group_id_by_corporate
+import httpx
 
 
-async def init_groups():
-    client = get_client()
-    groups: list[str] = ["08c33", "09c34", "09c35"]
-    for group in groups:
-        resp = await client.post(
-            f"{EDUCATION_URL}/students/groups/", json={"name": group}
-        )
-        print(f"init group {group}:", resp.status_code, resp.text)
+GROUPS = ("08c33", "09c34", "09c35")
+SUBJECTS = ("ВНЕДРЕНИЕ ИС", "УПР. И АВТ. БД", "СТАНД. СЕРТ. И ТЕХ. ДОКУМЕНТ")
+WORKS = ("work1", "work2", "work3")
 
 
-async def init_subjects():
-    client = get_client()
-    subjects: list[str] = [
-        "ВНЕДРЕНИЕ ИС",
-        "УПР. И АВТ. БД",
-        "СТАНД. СЕРТ. И ТЕХ. ДОКУМЕНТ",
-    ]
-    for subject in subjects:
-        resp = await client.post(f"{EDUCATION_URL}/subjects/", json={"name": subject})
-        print(f"init subject {subject}:", resp.status_code, resp.text)
+async def init_named_records(
+    education: httpx.AsyncClient, path: str, names: tuple[str, ...]
+) -> dict[str, int]:
+    response = await education.get(path)
+    response.raise_for_status()
+    ids = {row["name"]: row["id"] for row in response.json()}
+    for name in names:
+        if name not in ids:
+            response = await education.post(path, json={"name": name})
+            response.raise_for_status()
+            ids[name] = response.json()["id"]
+    return {name: ids[name] for name in names}
 
 
-async def init_tasks():
-    client = get_client()
-    try:
-        subject_ids: list[int] = await get_subject_ids()
-        work_data = await get_work_data_by_subject_ids(subject_ids)
-        group_ids = await get_group_ids()
-        starts_at = datetime.now()
-        ends_at = starts_at + timedelta(days=7)
-        for group_id in group_ids:
-            for work_ids, work_names in work_data:
-                for work_id in work_ids:
-                    task: dict[str, Any] = {
-                        "work_id": work_id,
-                        "group_id": group_id,
-                        "starts_at": starts_at.isoformat(
-                            timespec="milliseconds"
-                        ).replace("+00:00", "Z"),
-                        "ends_at": ends_at.isoformat(timespec="milliseconds").replace(
-                            "+00:00", "Z"
-                        ),
-                    }
-                    resp = await client.post(f"{EDUCATION_URL}/tasks/", json=task)
-                    print(f"init task {task}:", resp.status_code, resp.text)
-    except Exception as e:
-        print(e)
+async def init_works(education: httpx.AsyncClient, subject_id: int) -> list[int]:
+    response = await education.get(f"/subjects/works/subject/{subject_id}")
+    response.raise_for_status()
+    ids = {work["title"]: work["id"] for work in response.json()}
+    for title in WORKS:
+        if title not in ids:
+            response = await education.post(
+                "/subjects/works/",
+                json={"subject_id": subject_id, "title": title, "description": "test"},
+            )
+            response.raise_for_status()
+            ids[title] = response.json()["id"]
+    return [ids[title] for title in WORKS]
 
 
-async def init_works():
-    client = get_client()
-    titles: list[str] = ["work1", "work2", "work3"]
-    subject_ids: list[int] = await get_subject_ids()
-    for subject_id in subject_ids:
-        for title in titles:
-            resp = await client.post(
-                f"{EDUCATION_URL}/subjects/works/",
+async def init_tasks(
+    education: httpx.AsyncClient, group_id: int, work_ids: list[int]
+) -> None:
+    response = await education.get(f"/tasks/group/{group_id}")
+    response.raise_for_status()
+    assigned = {task["work_id"] for task in response.json()}
+    start = datetime.now(UTC)
+    for work_id in work_ids:
+        if work_id not in assigned:
+            response = await education.post(
+                "/tasks/",
                 json={
-                    "subject_id": subject_id,
-                    "title": title,
-                    "description": "test",
-                    "file_id": None,
+                    "work_id": work_id,
+                    "group_id": group_id,
+                    "starts_at": start.isoformat(),
+                    "ends_at": (start + timedelta(days=7)).isoformat(),
                 },
             )
-            print(f"init work {subject_id}:", resp.status_code, resp.text)
+            response.raise_for_status()
 
 
-async def init_student(corporate_id: str) -> int:
-    client = get_client()
-    group_id: int = await get_group_id_by_corporate(corporate_id)
-    resp = await client.post(
-        f"{EDUCATION_URL}/students/",
+async def create_student(
+    education: httpx.AsyncClient, corporate_id: str, group_id: int
+) -> int:
+    response = await education.post(
+        "/students/",
         json={
             "group_id": group_id,
             "corporate_id": corporate_id,
@@ -86,5 +71,18 @@ async def init_student(corporate_id: str) -> int:
             "last_name": "test",
         },
     )
-    print("Init student:", resp.status_code, resp.text)
-    return resp.json().get("id")
+    response.raise_for_status()
+    return response.json()["id"]
+
+
+async def init_student(
+    education: httpx.AsyncClient, corporate_id: str, group_id: int
+) -> int:
+    response = await education.get(f"/students/corporate/{corporate_id}")
+    if response.status_code == 404:
+        return await create_student(education, corporate_id, group_id)
+    response.raise_for_status()
+    student = response.json()
+    if student["group_id"] != group_id:
+        raise ValueError(f"Студент {corporate_id} уже зарегистрирован в другой группе")
+    return student["id"]

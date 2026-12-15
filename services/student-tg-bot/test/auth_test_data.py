@@ -1,15 +1,20 @@
-from http_client.client import get_client
-from http_client.auth import AUTH_URL
+import httpx
 
 
-async def create_user(corporate_id: str, login: str, password: str) -> None:
-    client = get_client()
-    resp = await client.post(
-        f"{AUTH_URL}/users",
-        json={
-            "login": login,
-            "password": password,
-            "corporate_id": corporate_id,
-        },
+async def init_telegram_provider(auth: httpx.AsyncClient) -> None:
+    response = await auth.post("/auth/providers", json={"name": "telegram"})
+    if response.status_code != 409:
+        response.raise_for_status()
+
+
+async def create_user(
+    auth: httpx.AsyncClient, corporate_id: str, login: str, password: str
+) -> None:
+    response = await auth.post(
+        "/users",
+        json={"corporate_id": corporate_id, "login": login, "password": password},
     )
-    print(f"пользователь {resp.status_code}")
+    if response.status_code == 409:
+        print(f"Auth: логин или corporate_id уже занят ({response.json()['detail']}).")
+        return
+    response.raise_for_status()
