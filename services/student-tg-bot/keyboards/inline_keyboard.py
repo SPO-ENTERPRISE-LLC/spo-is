@@ -93,3 +93,23 @@ async def back_to_tasks_menu() -> InlineKeyboardMarkup:
         )
     )
     return ikb.as_markup()
+
+
+async def back_to_task_description(task_id: int) -> InlineKeyboardMarkup:
+    ikb = InlineKeyboardBuilder()
+    ikb.add(
+        InlineKeyboardButton(
+            text="К описанию задания", callback_data=f"task_{task_id}"
+        )
+    )
+    return ikb.as_markup()
+
+
+async def back_to_task_selection() -> InlineKeyboardMarkup:
+    ikb = InlineKeyboardBuilder()
+    ikb.add(
+        InlineKeyboardButton(
+            text="К выбору заданий", callback_data="get_file_lesson_menu"
+        )
+    )
+    return ikb.as_markup()
