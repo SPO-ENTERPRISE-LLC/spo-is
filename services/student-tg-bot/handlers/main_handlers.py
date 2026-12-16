@@ -247,7 +247,7 @@ async def upload_file_from_user(message: Message, state: FSMContext) -> None:
             await message.answer("Задание уже сдано")
             await start_message(message)
         else:
-            await message.answer("Не удалось сдать задание. Попробуйте ещё раз")
+            await message.answer("Не удалось сдать задание. Попробуйте ещё раз", reply_markup=await back_to_task_description(task_id))
         return
     except RequestError:
         await message.answer("Сервис недоступен")
