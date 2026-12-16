@@ -94,9 +94,14 @@ async def send_file_menu(callback: CallbackQuery) -> None:
 @main_router.callback_query(F.data == "get_file_lesson_menu")
 async def get_file_menu(callback: CallbackQuery) -> None:
     telegram_id: int = callback.from_user.id
-    await callback.message.edit_text(
-        text="Задания от преподавателя", reply_markup=await get_tasks_menu(telegram_id)
-    )
+    if callback.message.text:
+        await callback.message.edit_text(
+            text="Задания от преподавателя", reply_markup=await get_tasks_menu(telegram_id)
+        )
+    else:
+        await callback.message.answer(
+            text="Задания от преподавателя", reply_markup=await get_tasks_menu(telegram_id)
+        )
 
 
 @main_router.callback_query(F.data == "main_menu")
