@@ -30,7 +30,7 @@ from keyboards.inline_keyboard import (
     get_tasks_menu,
     main_menu,
     profile_menu,
-    tasks_menu,
+    tasks_menu, back_to_task_description, back_to_task_selection,
 )
 from service.file_service import document_to_binary
 
