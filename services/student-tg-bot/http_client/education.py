@@ -4,6 +4,8 @@ from typing import Any
 from http_client.client import get_client
 from dotenv import load_dotenv
 
+from datetime import datetime
+
 load_dotenv()
 
 EDUCATION_URL = os.getenv("EDUCATION_URL")
