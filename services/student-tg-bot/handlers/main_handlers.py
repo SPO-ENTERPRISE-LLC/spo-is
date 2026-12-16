@@ -208,9 +208,11 @@ async def sign_out_handler(callback: CallbackQuery) -> None:
 
 @main_router.callback_query(F.data == "get_file")
 async def cmd_upload(callback: CallbackQuery, state: FSMContext) -> None:
+    state_data = await state.get_data()
+    task_id: int = state_data["task_id"]
     await callback.message.delete()
     await callback.message.answer(
-        text="Отправьте файл", reply_markup=await back_to_tasks_menu()
+        text="Отправьте файл", reply_markup=await back_to_task_description(task_id)
     )
     await state.set_state(Upload.waiting_file)
 
