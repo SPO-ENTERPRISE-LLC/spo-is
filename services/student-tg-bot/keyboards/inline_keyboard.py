@@ -44,7 +44,7 @@ async def tasks_menu(telegram_id: int) -> InlineKeyboardMarkup:
     for task in tasks:
         ikb.add(
             InlineKeyboardButton(
-                text=f"Task id={task['id']}",
+                text=f"{task['work_name']}",
                 callback_data=f"task_{task['id']}",
             )
         )
@@ -66,7 +66,7 @@ async def get_tasks_menu(telegram_id: int) -> InlineKeyboardMarkup:
     for task in tasks:
         ikb.add(
             InlineKeyboardButton(
-                text=f"Task id={task['id']}",
+                text=f"{task['work_name']}",
                 callback_data=f"get_task_{task['id']}",
             )
         )
