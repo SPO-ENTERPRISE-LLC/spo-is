@@ -217,7 +217,7 @@ async def cmd_upload(callback: CallbackQuery, state: FSMContext) -> None:
     await state.set_state(Upload.waiting_file)
 
 
-@main_router.message(Upload.waiting_file, F.document)
+@main_router.message(Upload.waiting_file)
 async def upload_file_from_user(message: Message, state: FSMContext) -> None:
     telegram_id: int = message.from_user.id
     state_data = await state.get_data()
@@ -226,6 +226,10 @@ async def upload_file_from_user(message: Message, state: FSMContext) -> None:
     path.mkdir(parents=True, exist_ok=True)
     file_path: Path | None = None
     try:
+        if not message.document or message.document.mime_type != "application/pdf":
+            await message.answer("Неверный формат. Загрузите документ в формате .pdf",
+                                 reply_markup=await back_to_task_description(task_id))
+            return
         user_id = await get_user_id_by_telegram(telegram_id)
         corporate_id = await get_corporate_id_by_user_id(user_id)
         file = await message.bot.get_file(message.document.file_id)
