@@ -186,9 +186,9 @@ async def get_handle_task_data(callback: CallbackQuery, state: FSMContext) -> No
     work_name, work_description, file_id = await get_work_data(work_id)
     await callback.message.edit_text(
         text=f"Выбрано задание: {work_name}(Task={task_id})\n"
-        f"Описание: {work_description}\n"
-        f"Начало: {starts_at}\n"
-        f"Конец: {ends_at}",
+             f"Описание: {work_description}\n"
+             f"Начало: {starts_at}\n"
+             f"Конец: {ends_at}",
     )
     raw_bytes = await download_file(file_id)
     file_obj = BufferedInputFile(file=raw_bytes, filename=work_name + ".docx")
