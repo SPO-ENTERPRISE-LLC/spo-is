@@ -192,7 +192,7 @@ async def get_handle_task_data(callback: CallbackQuery, state: FSMContext) -> No
     )
     raw_bytes = await download_file(file_id)
     file_obj = BufferedInputFile(file=raw_bytes, filename=work_name + ".docx")
-    await callback.message.answer_document(document=file_obj)
+    await callback.message.answer_document(document=file_obj, reply_markup=await back_to_task_selection())
 
 
 @main_router.callback_query(F.data == "sign_out")
