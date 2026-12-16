@@ -12,7 +12,7 @@ EDUCATION_URL = os.getenv("EDUCATION_URL")
 
 
 async def get_student_name(
-    corporate_id: str,
+        corporate_id: str,
 ) -> tuple[str, str, str]:
     client = get_client()
     resp = await client.get(
@@ -102,7 +102,7 @@ async def get_task_ids() -> list[int]:
 
 
 async def get_work_data_by_subject_ids(
-    subject_ids: list[int],
+        subject_ids: list[int],
 ) -> list[tuple[list[int], list[str]]]:
     client = get_client()
     resps: list[tuple[list[int], list[str]]] = []
@@ -163,9 +163,9 @@ async def download_file(file_id: int) -> bytes:
 
 
 async def upload_file(
-    binary_data: bytes,
-    filename: str = "upload",
-    content_type: str = "application/octet-stream",
+        binary_data: bytes,
+        filename: str = "upload",
+        content_type: str = "application/octet-stream",
 ) -> int:
     client = get_client()
     resp = await client.post(
@@ -178,7 +178,7 @@ async def upload_file(
 
 
 async def submit_task(
-    task_id: int, corporate_id: str, file_id: int, submitted_by_user_id: str
+        task_id: int, corporate_id: str, file_id: int, submitted_by_user_id: str
 ) -> None:
     student_id = await get_student_id_by_corporate(corporate_id)
     client = get_client()
