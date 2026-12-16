@@ -144,10 +144,14 @@ async def get_task_data(task_id: int) -> tuple[int, str, str, str]:
     task: dict[str, Any] = resp.json()
 
     work_id: int = task["work_id"]
-    created_at: str = task["created_at"]
-    starts_at: str = task["starts_at"]
-    ends_at: str = task["ends_at"]
-    return work_id, created_at, starts_at, ends_at
+    created_at: datetime = datetime.fromisoformat(task["created_at"])
+    starts_at: datetime = datetime.fromisoformat(task["starts_at"])
+    ends_at: datetime = datetime.fromisoformat(task["ends_at"])
+
+    created_at_formated, starts_at_formated, ends_at_formated = created_at.strftime("%Y-%m-%d | %H:%m"), starts_at.strftime(
+        "%Y-%m-%d | %H:%m"), ends_at.strftime("%Y-%m-%d | %H:%m")
+
+    return work_id, created_at_formated, starts_at_formated, ends_at_formated
 
 
 async def get_works_by_subject_id(subject_id: int) -> list[dict[str, Any]]:
