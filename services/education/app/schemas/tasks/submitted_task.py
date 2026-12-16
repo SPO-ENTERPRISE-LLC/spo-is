@@ -1,4 +1,5 @@
 from datetime import datetime
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
@@ -6,7 +7,7 @@ from pydantic import BaseModel, ConfigDict
 class SubmittedTaskCreate(BaseModel):
     task_id: int
     student_id: int
-    submitted_by_user_id: int
+    submitted_by_user_id: UUID
     submitted_via: str
     file_id: int
 
@@ -17,7 +18,7 @@ class SubmittedTaskOut(BaseModel):
     id: int
     task_id: int
     student_id: int
-    submitted_by_user_id: int
+    submitted_by_user_id: UUID
     submitted_via: str
     file_id: int
     created_at: datetime

@@ -4,6 +4,8 @@ from datetime import datetime
 
 from sqlalchemy import DateTime, ForeignKey, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from uuid import UUID
+from sqlalchemy import Uuid
 
 from app.db.base import Base
 
@@ -48,7 +50,7 @@ class SubmittedTask(Base):
     student_id: Mapped[int] = mapped_column(
         ForeignKey("students.id", ondelete="CASCADE"), index=True
     )
-    submitted_by_user_id: Mapped[int] = mapped_column()
+    submitted_by_user_id: Mapped[UUID] = mapped_column(Uuid)
     submitted_via: Mapped[str] = mapped_column(String(32))
     file_id: Mapped[int] = mapped_column(
         ForeignKey("files.id", ondelete="RESTRICT"), index=True
