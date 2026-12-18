@@ -148,10 +148,13 @@ async def get_task_data(task_id: int) -> tuple[int, str, str, str]:
     starts_at: datetime = datetime.fromisoformat(task["starts_at"])
     ends_at: datetime = datetime.fromisoformat(task["ends_at"])
 
-    created_at_formated, starts_at_formated, ends_at_formated = created_at.strftime("%Y-%m-%d | %H:%m"), starts_at.strftime(
-        "%Y-%m-%d | %H:%m"), ends_at.strftime("%Y-%m-%d | %H:%m")
-
-    return work_id, created_at_formated, starts_at_formated, ends_at_formated
+    datetime_format = "%Y-%m-%d | %H:%M"
+    return (
+        work_id,
+        created_at.strftime(datetime_format),
+        starts_at.strftime(datetime_format),
+        ends_at.strftime(datetime_format),
+    )
 
 
 async def get_works_by_subject_id(subject_id: int) -> list[dict[str, Any]]:
